@@ -1,0 +1,75 @@
+[project]
+name = "simcore"
+version = "0.1.0"
+description = "sim-core: the shared, pure simulation kernel of Tech Startup Tycoon, Partner Track and Plaza"
+requires-python = ">=3.12,<3.13"
+# The pure kernel's own needs (TST ADR-0001's list): numpy for the seeded streams, pydantic
+# for the data registry. Persistence and the LLM are extras, so a consumer of the pure core
+# alone installs neither.
+dependencies = [
+    "numpy>=2.0",
+    "pydantic>=2.8",
+]
+
+[project.optional-dependencies]
+db = ["sqlalchemy>=2.0", "alembic>=1.13"]
+llm = ["anthropic>=0.40"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3",
+    "hypothesis>=6.112",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "pytest-xdist>=3.8.0",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "anthropic>=0.40",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = ["simcore", "simcore_db", "simcore_llm", "simcore_testing"]
+module-root = ""
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"simcore/kernel/dmath.py" = ["E501"]
+# A frozen dataclass default (a Body) is immutable, so a shared default is safe.
+"tests/consumers/*" = ["RUF009"]
+
+[tool.mypy]
+python_version = "3.12"
+packages = ["simcore", "simcore_db", "simcore_llm", "simcore_testing"]
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+check_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["simcore", "simcore.*"]
+# Per-module equivalent of --strict for the pure core (both games' rule for their sim).
+disallow_any_generics = true
+disallow_subclassing_any = true
+disallow_untyped_calls = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+disallow_untyped_decorators = true
+warn_return_any = true
+no_implicit_reexport = true
+strict_equality = true
+extra_checks = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -p simcore_testing.plugin"

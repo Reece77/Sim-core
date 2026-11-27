@@ -1,0 +1,91 @@
+"""Base and generic domain errors (SC-0001). Each has a stable `code` an API returns.
+
+Taken from both games' `errors.py` (TST `3da2f5b`, PT `0329497`): the base class and the
+errors the kernel itself raises. Games keep their own domain errors and subclass these.
+"""
+
+from __future__ import annotations
+
+from typing import ClassVar
+
+
+class SimError(Exception):
+    """Base class for all domain errors."""
+
+    code: ClassVar[str] = "sim_error"
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message
+
+
+class UnbalancedEntryError(SimError):
+    code = "unbalanced_entry"
+
+
+class BookError(SimError):
+    """An entry or bridge breaks the multi-book rules (SC-0004)."""
+
+    code = "book_error"
+
+
+class UnknownStreamError(SimError):
+    code = "unknown_stream"
+
+
+class StreamRegistrationError(SimError):
+    """A game's stream table collides with the core table or itself (SC-0002)."""
+
+    code = "stream_registration"
+
+
+class InvalidMoneyError(SimError):
+    code = "invalid_money"
+
+
+class InvalidDateError(SimError):
+    code = "invalid_date"
+
+
+class InvalidSeedError(SimError):
+    code = "invalid_seed"
+
+
+class NotFoundError(SimError):
+    code = "not_found"
+
+
+class InvalidDataError(SimError):
+    code = "invalid_data"
+
+
+class RegistryError(SimError):
+    """A phase, sub-state, effect, KPI or data registration is invalid (SC-0003, SC-0005)."""
+
+    code = "registry_error"
+
+
+class PhaseOrderError(RegistryError):
+    code = "phase_order"
+
+
+class SubStateError(RegistryError):
+    code = "sub_state"
+
+
+class InvalidEffectError(SimError):
+    code = "invalid_effect"
+
+
+class InvalidCaseError(SimError):
+    code = "invalid_case"
+
+
+class InvalidMotionError(SimError):
+    code = "invalid_motion"
+
+
+class HiddenValueError(SimError):
+    """A view or prompt would carry a value marked hidden (SC-0008)."""
+
+    code = "hidden_value"

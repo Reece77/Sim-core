@@ -1,0 +1,554 @@
+[
+ {
+  "balances": {
+   "1:1000_cash:USD": 28526000,
+   "1:3000_equity:USD": -25000000,
+   "1:4000_revenue:USD": -4300000,
+   "1:5000_cogs:USD": 774000
+  },
+  "digest": "5f3408e9090eaabdfaee1cfd596fd0b0321523b792aded73eb4eed69d1d9c835",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.4000000000000p+5",
+    "mrr_cents": 4300000,
+    "users": 1075
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "1b090a7560ce67ea891b815bd6caa92f849b1a0a8d598f3d1847e0e9bc8a5352",
+   "products": "8121ff2f64d7d3f28d527b2421d719aad8274b772d5a6910d8b9a022f3054447"
+  },
+  "turn": -24
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 32406240,
+   "1:3000_equity:USD": -25000000,
+   "1:4000_revenue:USD": -9032000,
+   "1:5000_cogs:USD": 1625760
+  },
+  "digest": "27d5033fd6b70e2d158aab8882f04b805167bc2c1fa1e0088a176d107e300c16",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.4000000000000p+5",
+    "mrr_cents": 4732000,
+    "users": 1183
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "1b090a7560ce67ea891b815bd6caa92f849b1a0a8d598f3d1847e0e9bc8a5352",
+   "products": "b5a4330b3a9a9aff4be7d330968199e20e9c7ded5fb3b5fb463d8fcab0f8acf0"
+  },
+  "turn": -23
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 36427520,
+   "1:3000_equity:USD": -25000000,
+   "1:4000_revenue:USD": -13936000,
+   "1:5000_cogs:USD": 2508480
+  },
+  "digest": "8f6557eeb545a57c162685c35558e2bf8ba45bb1f5f76a097427ddb394c5c93b",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.4000000000000p+5",
+    "mrr_cents": 4904000,
+    "users": 1226
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "1b090a7560ce67ea891b815bd6caa92f849b1a0a8d598f3d1847e0e9bc8a5352",
+   "products": "7a265eb7379d6b90652a58161fff6efe2d45f99830036500e312c6edfb01d675"
+  },
+  "turn": -22
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 40744000,
+   "1:3000_equity:USD": -25000000,
+   "1:4000_revenue:USD": -19200000,
+   "1:5000_cogs:USD": 3456000
+  },
+  "digest": "7b74a32e48760b2feb4db23381472ec457f75bec3bf892dba60fe6fa5e9b66bb",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.4000000000000p+5",
+    "mrr_cents": 5264000,
+    "users": 1316
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "1b090a7560ce67ea891b815bd6caa92f849b1a0a8d598f3d1847e0e9bc8a5352",
+   "products": "6fd56a84d172e96d0657e6c268f75da735f3f54b8b726aae94a17b45a2527c71"
+  },
+  "turn": -21
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 246847531,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -24808000,
+   "1:5000_cogs:USD": 4465440
+  },
+  "digest": "5a612fbf9730d74e401f2e52df7e74ddc40f8a44097ff42c6d7b728c0b52fb6c",
+  "entries": 3,
+  "kpis": {
+   "1": {
+    "brand": "0x1.4000000000000p+5",
+    "mrr_cents": 5608000,
+    "users": 1402
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "1b090a7560ce67ea891b815bd6caa92f849b1a0a8d598f3d1847e0e9bc8a5352",
+   "products": "0166ad296ed5370499954c462de588c898908c6f8bb10820f530de38c629eb3c"
+  },
+  "turn": -20
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 251793771,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -30840000,
+   "1:5000_cogs:USD": 5551200
+  },
+  "digest": "98fce1178cf282b7273abda1dfcd16e0d23b9f0fc46735a5a133ddfd15e48527",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.4000000000000p+5",
+    "mrr_cents": 6032000,
+    "users": 1508
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "1b090a7560ce67ea891b815bd6caa92f849b1a0a8d598f3d1847e0e9bc8a5352",
+   "products": "71a7646197c277478448de6c2e90c1874a2f953d34ec6c142279d4a3c2a4b784"
+  },
+  "turn": -19
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 257107371,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -37320000,
+   "1:5000_cogs:USD": 6717600
+  },
+  "digest": "b36e05ded77e6350f975f39236d59d1d81529bad8234611ce0fddca06f1651c3",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.4000000000000p+5",
+    "mrr_cents": 6480000,
+    "users": 1620
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "373337839de78f1a220df804adc569759974e3b4dde64b7b5dc4c83263c2c547",
+   "products": "62ef68643f71067d3e7a07e077898d696e5afac02b425bc0b9306e2f9db8c376"
+  },
+  "turn": -18
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 262663691,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -44096000,
+   "1:5000_cogs:USD": 7937280
+  },
+  "digest": "3b63d0b622a3af59d6a910f1050c4a4d2f0a7cfd98057a17ef73d20fe2aa2fff",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.4000000000000p+5",
+    "mrr_cents": 6776000,
+    "users": 1694
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "a9cb6bff96e34c156eae5fce150b59c924bdc40a216d7be4a93cf7b188471cc2",
+   "products": "331e56e8cde7379dd296fd75e2e8a7780c18c8fdd7cba66fed4ebdee1b1b8e2f"
+  },
+  "turn": -17
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 268643131,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -51388000,
+   "1:5000_cogs:USD": 9249840
+  },
+  "digest": "442029dd4bdfb03c410a4450e97d61883bdebaf479d678cf50eab56a147fb936",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 7292000,
+    "users": 1823
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "80d756eed9a8f7dcf9f284418fb2d0c05609579c25a708762a3c7d5c8b17cad2",
+   "products": "bf2949ebb5b888948a7884ef0b885e463d9d26f70c5bcc2905497d2cc48319d4"
+  },
+  "turn": -16
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 274976811,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -59112000,
+   "1:5000_cogs:USD": 10640160
+  },
+  "digest": "b483b590c2f94b4bce411bd7898ad8494f26f2c51c9eeb97b5f14811af71bfe7",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 7724000,
+    "users": 1931
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "80d756eed9a8f7dcf9f284418fb2d0c05609579c25a708762a3c7d5c8b17cad2",
+   "products": "2ea637efba1292ebc18f7b0b906842c7a315367723c14bfd02eb4eb595094141"
+  },
+  "turn": -15
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 281638491,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -67236000,
+   "1:5000_cogs:USD": 12102480
+  },
+  "digest": "c68e4a2c006382a0ede18d9ec38f9296bbcf65391980e5b7bae82a4b4934c1b4",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 8124000,
+    "users": 2031
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "80d756eed9a8f7dcf9f284418fb2d0c05609579c25a708762a3c7d5c8b17cad2",
+   "products": "bf07f15dd292340847afb851896d5b7687da69cfbcf479171138fa9fa9188a04"
+  },
+  "turn": -14
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 288569131,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -75688000,
+   "1:5000_cogs:USD": 13623840
+  },
+  "digest": "c09e163b14effbb4bc6be999abbe000616a6d764062bcb8edb7dcdd433db3851",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 8452000,
+    "users": 2113
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "80d756eed9a8f7dcf9f284418fb2d0c05609579c25a708762a3c7d5c8b17cad2",
+   "products": "32b41586e1b350d0a7d258bf4ee98005ceb1b1b0578104ca402ed512a6c5f838"
+  },
+  "turn": -13
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 295854011,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -84572000,
+   "1:5000_cogs:USD": 15222960
+  },
+  "digest": "f605721167c0cff0316d2056e2bfe5a2cb6475ffb798f80cdf365033a4802e0a",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 8884000,
+    "users": 2221
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "67ac41ca27e3c1f0c8b4c30a31442a6e97d7a94dffae54ebe465f7a34a2d2de6"
+  },
+  "turn": -12
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 303509531,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -93908000,
+   "1:5000_cogs:USD": 16903440
+  },
+  "digest": "cd68caf778a60b37bda6a33c8975727310ca66a799c1bf3266e0307af48a9f94",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 9336000,
+    "users": 2334
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "8854e5b0b6f8ffa75f342a469f12c04c3213739710543933375e67f969e44b63"
+  },
+  "turn": -11
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 311535691,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -103696000,
+   "1:5000_cogs:USD": 18665280
+  },
+  "digest": "85cf00ec6fc2b34c9f405c8bd6deb35238a21e4bad8b6f83612dbc9528448e87",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 9788000,
+    "users": 2447
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "d6e103a9715c12a940ae92c69d0c08e1ed2ed9a8f98c6b37e2c765ff0bea02b0"
+  },
+  "turn": -10
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 320132571,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -114180000,
+   "1:5000_cogs:USD": 20552400
+  },
+  "digest": "baae3da9af9add8b307272b66451a0faf81bff692d6a427bbd2093cdc9eb5d92",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 10484000,
+    "users": 2621
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "af592425900836e1870b9c0d127c2b42aaa5048a6b2f4f3b0c20d7357d4cfea8"
+  },
+  "turn": -9
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 329182091,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -125216000,
+   "1:5000_cogs:USD": 22538880
+  },
+  "digest": "fa603804ea00629ab0ca0fc5de689959b0713bee48f42253cc2156db09b66dfa",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 11036000,
+    "users": 2759
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "7ce6710ffc0667e00b4a682d801205c023629a5929f2df4e3825fe0c98e56334"
+  },
+  "turn": -8
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 338854811,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -137012000,
+   "1:5000_cogs:USD": 24662160
+  },
+  "digest": "bf53dc8a4193dd174e0bbdfff5f72d55fcd2b4fb13c17c787bebe0695f3492a1",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 11796000,
+    "users": 2949
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "0ed5fcf7d0886a9aba17963e72adf67b75424a1e18c19ccc96daa4ede82c2a47"
+  },
+  "turn": -7
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 349065451,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -149464000,
+   "1:5000_cogs:USD": 26903520
+  },
+  "digest": "3dd4f738048ebbde7d8e8ee533390dcff38b5e5eb7d9faf4bc76aaa68996780b",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 12452000,
+    "users": 3113
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "a2cff772b7f71998265d573166262232fe2a084819ff28f321c53133b9cc79ec"
+  },
+  "turn": -6
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 359679531,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -162408000,
+   "1:5000_cogs:USD": 29233440
+  },
+  "digest": "13447b9345486941d9a602ac30886b8a7ba531471a51eceef01242215fe5817c",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 12944000,
+    "users": 3236
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "01b7a2c6481ef2f4bf24d4db0092ad2dda31932078ded48875d55468b81a82a6"
+  },
+  "turn": -5
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 370847931,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -176028000,
+   "1:5000_cogs:USD": 31685040
+  },
+  "digest": "9455bc4f4d01feecd80dc0f1b74cf9dee366dea7c8236cc272e72afd72c57480",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 13620000,
+    "users": 3405
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "b3aacbe7d5cd6222c9d327dfad350a39f72a186938290db0a82ca44ca54d1fb8"
+  },
+  "turn": -4
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 382823211,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -190632000,
+   "1:5000_cogs:USD": 34313760
+  },
+  "digest": "17896639169cf48f572f86fe47af9f5cbc30eeb2c23dc4b2cef902168019e4e2",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 14604000,
+    "users": 3651
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "8811acd6ac4deb8af4690e4a6d01538cd4985b2afb4ea0ecff783653746b1445"
+  },
+  "turn": -3
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 395392171,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -205960000,
+   "1:5000_cogs:USD": 37072800
+  },
+  "digest": "1cfa7700f1ef1a8244ff422e44067cc52ab6c0bc51789c20e4f1d0b92df11769",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 15328000,
+    "users": 3832
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "5058f0aa334160637f9f3ca4bf056bc41bb3fe455d39b9369aa41fcb66c8dcc6"
+  },
+  "turn": -2
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 408722091,
+   "1:3000_equity:USD": -226504971,
+   "1:4000_revenue:USD": -222216000,
+   "1:5000_cogs:USD": 39998880
+  },
+  "digest": "de73f1cd5d38236d0a5ebb5cc98edb957f8c2096cc53a083d747c4bdb3d2670b",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "brand": "0x1.1800000000000p+5",
+    "mrr_cents": 16256000,
+    "users": 4064
+   }
+  },
+  "log": [],
+  "subs": {
+   "boardroom": "cc619ec90528eb75bcab6a1259396c83d13464e63344f882e7b9a5e8603ed241",
+   "products": "85291e13f3514a2703d98c561b51f84b363fd401e822644927ceec3892baa3b6"
+  },
+  "turn": -1
+ }
+]

@@ -1,0 +1,38 @@
+# Architecture Decision Records
+
+Each ADR records one decision agents must not re-decide. To change one, write a new ADR that supersedes it; never edit an accepted ADR's decision. Plan of record: `docs/sim-core-plan.md` in `Reece77/LawGame` (accepted 2026-11-26).
+
+## sim-core's own
+
+| ADR | Decision | Status |
+| --- | --- | --- |
+| [SC-0001](SC-0001-the-package.md) | One repository, one distribution, four import packages; the pure core and its boundary; what 0.1 holds | Accepted |
+| [SC-0002](SC-0002-rng-stream-policy.md) | The derivation is TST's to the bit; stream ids 1-19 core, 4/5/15/16/18 game-defined, 200-299 reserved; aliases; streams passed in | Accepted |
+| [SC-0003](SC-0003-composable-state.md) | `CoreState` with registered sub-states; one canonical codec for saves and digests | Accepted |
+| [SC-0004](SC-0004-multi-book-ledger.md) | Books as declared data; one book per entry; balance per currency; bridges; translation | Accepted |
+| [SC-0005](SC-0005-phase-registry.md) | Twelve fixed slots; phases registered with after/before; a name-tie-broken topological order | Accepted |
+| [SC-0006](SC-0006-interfaces.md) | KpiProvider, EffectType, AreaRule, WorkSource, Hooks, DataRegistry; 0.x until PL-M3a | Accepted |
+| [SC-0007](SC-0007-cases-and-governing-bodies.md) | Generic staged cases and governing bodies, built in 0.1 | Accepted |
+| [SC-0008](SC-0008-hidden-values.md) | `hidden_field`, registered views, the prompt allowlist | Accepted |
+| [SC-0009](SC-0009-persistence-and-llm.md) | `simcore_db` and `simcore_llm` from TST's newest files, made game-neutral | Accepted |
+| [SC-0010](SC-0010-guard-suites-and-ui.md) | `simcore_testing` carries the guards games reuse; the UI shell vendored by manifest | Accepted |
+| [SC-0011](SC-0011-versioning-and-releases.md) | SemVer with determinism as the contract; tags from a trailer in CI; the fixed corpus | Accepted |
+
+## Inherited (they apply here as written)
+
+| From | ADR | Subject |
+| --- | --- | --- |
+| TST | 0001 | Technology stack and the dependency list |
+| TST | 0002 | Pure simulation core; derived, seeded streams |
+| TST | 0003 | Money as integer cents; double-entry ledger (extended by SC-0004) |
+| TST | 0004 | One SQLite file per save; one transaction per turn; backups |
+| TST | 0005 | The LLM proposes, the engine disposes |
+| TST | 0006 | Monthly turns; the twelve phases (as slots, SC-0005) |
+| TST | 0007 | Hidden information and reveal (made mechanical by SC-0008) |
+| TST | 0012 | The turn function's inputs and result |
+| TST | 0013 | One stream name per call site, keyed by entity |
+| TST | 0014 | Immediate actions and pending items |
+| TST | 0023 | Conversations; prompts from an allowlist; the player's text is untrusted |
+| TST | 0024 | Turns before turn 0 are negative |
+| PT | PT-0002 | Turn 0 is a value each game passes (the calendar) |
+| PT | PT-0012 | PT's stream table (stays PT's record; SC-0002 sets the shared rules) |

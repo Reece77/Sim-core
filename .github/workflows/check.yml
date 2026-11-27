@@ -1,0 +1,89 @@
+# Runs `make check` (lint, format, types, every test, the UI manifest) and the determinism
+# check (the golden files and the corpus in two processes) on every push and pull request.
+# On a push whose head commit carries a "Release-Tag: vX.Y.Z" trailer, the release job then
+# creates that annotated tag (SC-0011): cloud agent sessions cannot push tags themselves.
+name: check
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: check-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: make check
+
+  determinism:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: make golden-twice
+
+  release:
+    needs: [check, determinism]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Tag the commit named by its Release-Tag trailer
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          tag="$(git log -1 --format='%(trailers:key=Release-Tag,valueonly,separator=%x20)' "$SHA" | tr -d '[:space:]')"
+          if [ -z "$tag" ]; then
+            echo "No Release-Tag trailer on $SHA; nothing to tag."
+            exit 0
+          fi
+          if ! printf '%s' "$tag" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "::error::Release-Tag '$tag' is not of the form vX.Y.Z"
+            exit 1
+          fi
+          version="$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml | head -n 1)"
+          module="$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' simcore/__init__.py)"
+          if [ "v$version" != "$tag" ] || [ "v$module" != "$tag" ]; then
+            echo "::error::Release-Tag $tag does not match pyproject ($version) and simcore ($module)"
+            exit 1
+          fi
+          if ! grep -q "^## \[${tag#v}\]" CHANGELOG.md; then
+            echo "::error::CHANGELOG.md has no section for ${tag#v}"
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null; then
+            echo "Tag $tag already exists; leaving it alone."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" "$SHA" -m "sim-core $tag"
+          git push origin "refs/tags/$tag"
+          echo "Tagged $SHA as $tag."

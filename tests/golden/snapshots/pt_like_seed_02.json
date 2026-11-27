@@ -1,0 +1,698 @@
+[
+ {
+  "balances": {
+   "1:1000_cash:USD": 488000000,
+   "1:1100_unbilled_wip:USD": 4440800,
+   "1:1200_receivables:USD": 16359200,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -20800000,
+   "1:5000_associate_salaries:USD": 12000000,
+   "1:9100_personal_cash:USD": 1500000,
+   "1:9900_personal_equity:USD": -1500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "6ecdd3c6fc603b92ae437e5d1c4aeba2d3edc1ca229e68b782e642f8ba7a69f1",
+  "entries": 5,
+  "kpis": {
+   "1": {
+    "billed_cents": 16359200,
+    "reputation": "0x1.9000000000000p+5",
+    "wip_cents": 4440800
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "fa00930ae9a4823cc78dd0568c664c987a4b0074089b9c92559c47ac6735e020",
+   "practice": "417d8b2f21665dedfab994fe5d23554a718f251b007b246fbaf40cf5197edce3"
+  },
+  "turn": 0
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 496000000,
+   "1:1100_unbilled_wip:USD": 7881236,
+   "1:1200_receivables:USD": 21193764,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -49075000,
+   "1:5000_associate_salaries:USD": 24000000,
+   "1:9100_personal_cash:USD": 3000000,
+   "1:9900_personal_equity:USD": -3000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "fecbe1600eac71eb7557eae2901154eff878c8b2efc87e16d72a1212fe726110",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 41193764,
+    "reputation": "0x1.9000000000000p+5",
+    "wip_cents": 7881236
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "fa00930ae9a4823cc78dd0568c664c987a4b0074089b9c92559c47ac6735e020",
+   "practice": "d496291aeb2de681c31d7c0bfbe5031029715cfff9a3114bf5bffdd5f9a396be"
+  },
+  "turn": 1
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 504000000,
+   "1:1100_unbilled_wip:USD": 7887633,
+   "1:1200_receivables:USD": 28487367,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -76375000,
+   "1:5000_associate_salaries:USD": 36000000,
+   "1:9100_personal_cash:USD": 4500000,
+   "1:9900_personal_equity:USD": -4500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "0effb1459231e374217a188680893e9b1ba91493687a953e5404f037f3861d3e",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 68487367,
+    "reputation": "0x1.9000000000000p+5",
+    "wip_cents": 7887633
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "bf2c90a22891d0bcbcc015d2b3c16abaaa5255952e8814838db40a0007b13660",
+   "practice": "ec919a6843aa063243c25a54978bb35423b072df500173722b3ec4bcb9e50cc3"
+  },
+  "turn": 2
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 512000000,
+   "1:1100_unbilled_wip:USD": 4658429,
+   "1:1200_receivables:USD": 32691571,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -97350000,
+   "1:5000_associate_salaries:USD": 48000000,
+   "1:9100_personal_cash:USD": 6000000,
+   "1:9900_personal_equity:USD": -6000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "6a5bac528a20fd8c8868e3668c32fc4b8c983487629a4b4794a6b50e0aef6585",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 92691571,
+    "reputation": "0x1.9000000000000p+5",
+    "wip_cents": 4658429
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "c403e856ea613047cbea9a006bc7a2363d1b4f754cd328f0b698ad90d61b48b4",
+   "practice": "722d2c86cb0431a08afb7ce62e8b55a931e95175589ec8039f759e7c88034ed9"
+  },
+  "turn": 3
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 520000000,
+   "1:1100_unbilled_wip:USD": 5924233,
+   "1:1200_receivables:USD": 40600767,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -126525000,
+   "1:5000_associate_salaries:USD": 60000000,
+   "1:9100_personal_cash:USD": 7500000,
+   "1:9900_personal_equity:USD": -7500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "a4869ff9e3f89d9864bb9a743b845aa2bb0529d9dd46d6071e0bd08693a9de66",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 120600767,
+    "reputation": "0x1.9000000000000p+5",
+    "wip_cents": 5924233
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "0d08dc0342426cacc19a24b1fe17da7818a5b76c9dcc49297fee2325fbb51eda",
+   "practice": "a01909c3f79eec0f7ddb6976dd9fde277032cc64192e23ffc87204d6ef28c76b"
+  },
+  "turn": 4
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 528000000,
+   "1:1100_unbilled_wip:USD": 6907725,
+   "1:1200_receivables:USD": 49117275,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -156025000,
+   "1:5000_associate_salaries:USD": 72000000,
+   "1:9100_personal_cash:USD": 9000000,
+   "1:9900_personal_equity:USD": -9000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "eeb51671843987501d5693333d0960c8de9a0b0ddd57e594450af7bdf5192a10",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 149117275,
+    "reputation": "0x1.9000000000000p+5",
+    "wip_cents": 6907725
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "c97d965906aa8ea5613ac4386b86c71e5bd24d15438fb200f194588ec4bfc483",
+   "practice": "e2d12d530e29b526771d3a2936ecc56f910f2c9f2f91f3584c713259aaaf777c"
+  },
+  "turn": 5
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 536000000,
+   "1:1100_unbilled_wip:USD": 3101369,
+   "1:1200_receivables:USD": 54573631,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -177675000,
+   "1:5000_associate_salaries:USD": 84000000,
+   "1:9100_personal_cash:USD": 10500000,
+   "1:9900_personal_equity:USD": -10500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "87894e83cd418dbf28a7078e24dcb878c44adfd1370565a1d6c43cb8786e1205",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 174573631,
+    "reputation": "0x1.9800000000000p+5",
+    "wip_cents": 3101369
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "49f92899e9e6430300de062dec6b2014e269ebc1e941cccb9a1841d2b8a3e07c",
+   "practice": "f31497819a84826dd67e2fa5d59dfe9b861ddeb020473a2a1eee945f64fef458"
+  },
+  "turn": 6
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 544000000,
+   "1:1100_unbilled_wip:USD": 7089506,
+   "1:1200_receivables:USD": 58660494,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -205750000,
+   "1:5000_associate_salaries:USD": 96000000,
+   "1:9100_personal_cash:USD": 12000000,
+   "1:9900_personal_equity:USD": -12000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "270e4ae376243bcbb9e682a625ab622553d88f3778ef0d0f2ee0238de01a18ef",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 198660494,
+    "reputation": "0x1.9800000000000p+5",
+    "wip_cents": 7089506
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "84e511e6e2902b5b9b98e2d4cdf0cd4e377f55eddf78f6ab49814514c6033bcf",
+   "practice": "ce7d6181235e6af992fffe0562484e9fe6fb8f538282ebb8ab2190086e3387d8"
+  },
+  "turn": 7
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 552000000,
+   "1:1100_unbilled_wip:USD": 6683076,
+   "1:1200_receivables:USD": 68516924,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -235200000,
+   "1:5000_associate_salaries:USD": 108000000,
+   "1:9100_personal_cash:USD": 13500000,
+   "1:9900_personal_equity:USD": -13500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "5981e65f998ed24d3e7d5dfbdff948e3de3b59dae3a98c3d19f0a9e2829fe4a4",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 228516924,
+    "reputation": "0x1.9800000000000p+5",
+    "wip_cents": 6683076
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "5c4c1e744a7c400260b0a17a3a916ec3e341df3a746b19ff9dd9416dbcbbf358",
+   "practice": "56ecf7d9e6b2426aef15a3f2ae9cb4768140ce059429dc5252263bd99c7263cd"
+  },
+  "turn": 8
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 560000000,
+   "1:1100_unbilled_wip:USD": 5743272,
+   "1:1200_receivables:USD": 73306728,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -259050000,
+   "1:5000_associate_salaries:USD": 120000000,
+   "1:9100_personal_cash:USD": 15000000,
+   "1:9900_personal_equity:USD": -15000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "e4402552b305770444f655b6abd5d5c6c6a586a28cc342d9893a8c119baf30f5",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 253306728,
+    "reputation": "0x1.9800000000000p+5",
+    "wip_cents": 5743272
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "7ae6a035976ba2ca949616c42579818cd28e6ef665967d6b27cd6e6511040cc9",
+   "practice": "3073a3a10050c6601ba7f6bc03bcc0856dc9073d6732ebd8d338f32936c7c6f4"
+  },
+  "turn": 9
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 568000000,
+   "1:1100_unbilled_wip:USD": 5427866,
+   "1:1200_receivables:USD": 81097134,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -286525000,
+   "1:5000_associate_salaries:USD": 132000000,
+   "1:9100_personal_cash:USD": 16500000,
+   "1:9900_personal_equity:USD": -16500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "fe1f8602583d3f4d0ff3e6a07b6a645d1ca2ea6ad3bc301b0c47ad65aed2f3f6",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 281097134,
+    "reputation": "0x1.9800000000000p+5",
+    "wip_cents": 5427866
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "25fb91ee2b1a6ab68c9c693a8076c2d60c61c96026b073ba0bed0856dc5c2dab",
+   "practice": "ae1f67f4e55e20d20a1c3a725020ac018883ccd2e4ae64348703e93a2d7aa785"
+  },
+  "turn": 10
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 576000000,
+   "1:1100_unbilled_wip:USD": 5027179,
+   "1:1200_receivables:USD": 86172821,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -311200000,
+   "1:5000_associate_salaries:USD": 144000000,
+   "1:9100_personal_cash:USD": 18000000,
+   "1:9900_personal_equity:USD": -18000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "6f892b7f073b6fa66e0539842b8f2d5d301e74410ebfe16fbaf00e2533dd39e0",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 306172821,
+    "reputation": "0x1.9800000000000p+5",
+    "wip_cents": 5027179
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "c10106ce40a371043960a52a19a8ef6b643fd71e737aabe003db0a7c2676181c",
+   "practice": "b45f7c50723f529be4cf4916afd2a35452706932f246cc0d8f71dd3aabc45eb5"
+  },
+  "turn": 11
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 584000000,
+   "1:1100_unbilled_wip:USD": 5163278,
+   "1:1200_receivables:USD": 88561722,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -333725000,
+   "1:5000_associate_salaries:USD": 156000000,
+   "1:9100_personal_cash:USD": 19500000,
+   "1:9900_personal_equity:USD": -19500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "24a72bc57055c7c66ab008b5cc70616f6c5372f8593b649ad6996788ac94262c",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 328561722,
+    "reputation": "0x1.9800000000000p+5",
+    "wip_cents": 5163278
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "5c8861611b8b3a69946be634154d55ff0218e346cbe2a8884a515a81d8093663",
+   "practice": "2e0f936d590ca84e96b560db725d938120a4b7bd71992cfda4f15ee1904f43b8"
+  },
+  "turn": 12
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 592000000,
+   "1:1100_unbilled_wip:USD": 3216079,
+   "1:1200_receivables:USD": 93983921,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -357200000,
+   "1:5000_associate_salaries:USD": 168000000,
+   "1:9100_personal_cash:USD": 21000000,
+   "1:9900_personal_equity:USD": -21000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "840b9b1f24dd9afb52704ce8b2ab4f47a612ebf03dead337d108632486944aea",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 353983921,
+    "reputation": "0x1.9800000000000p+5",
+    "wip_cents": 3216079
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "055cd67058b5d0cd5f022626826a23cb87680d6dc96781d171d8b2694bb02fcc",
+   "practice": "7e90627ecd43683241479aa1c40fcc50c6fed790c8185799e641e31a0aa3841f"
+  },
+  "turn": 13
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 600000000,
+   "1:1100_unbilled_wip:USD": 5056761,
+   "1:1200_receivables:USD": 99893239,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -384950000,
+   "1:5000_associate_salaries:USD": 180000000,
+   "1:9100_personal_cash:USD": 22500000,
+   "1:9900_personal_equity:USD": -22500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "8ea8c267b90517b9c399d61d1991c0e79b6250c55f1d256e92d9b3ff34c2cb2d",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 379893239,
+    "reputation": "0x1.9800000000000p+5",
+    "wip_cents": 5056761
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "a56127173495a17815fb7b758714734a3e71a2ecbef137f578c3cdc8ec448b24",
+   "practice": "7005cc8e8dd5b01708a9fd1727f53101d4c9e0b2bfdb7b3b17f20b505ac4fa7a"
+  },
+  "turn": 14
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 608000000,
+   "1:1100_unbilled_wip:USD": 3956099,
+   "1:1200_receivables:USD": 101443901,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -405400000,
+   "1:5000_associate_salaries:USD": 192000000,
+   "1:9100_personal_cash:USD": 24000000,
+   "1:9900_personal_equity:USD": -24000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "e2779702c76d2ad613660e994fd310873d0e10551f66e6a67e8ed653b3a6c901",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 401443901,
+    "reputation": "0x1.9800000000000p+5",
+    "wip_cents": 3956099
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "2cd256d0bcace02cf38aa546de28fc3916dad9903b943cd60314eeaaef13f538",
+   "practice": "26273792d83c523a497ab5f7c49830e0115fea802a9fb87d5389dd6d14f6c209"
+  },
+  "turn": 15
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 616000000,
+   "1:1100_unbilled_wip:USD": 4094648,
+   "1:1200_receivables:USD": 102180352,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -426275000,
+   "1:5000_associate_salaries:USD": 204000000,
+   "1:9100_personal_cash:USD": 25500000,
+   "1:9900_personal_equity:USD": -25500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "6238390a631a2bc0446b85a3d4756b583633833c0d0e2524305af75cb2933cf4",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 422180352,
+    "reputation": "0x1.a000000000000p+5",
+    "wip_cents": 4094648
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "ea546376114e08d0fa3f0a818e8ac192a1ae0d7f006f0746ed5e7eb6efaa4757",
+   "practice": "b78933ad46240f0ec93dae54c07f4f10fd8433ab417fc3f7a4796ba9ba43cdc4"
+  },
+  "turn": 16
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 624000000,
+   "1:1100_unbilled_wip:USD": 6346769,
+   "1:1200_receivables:USD": 107253231,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -453600000,
+   "1:5000_associate_salaries:USD": 216000000,
+   "1:9100_personal_cash:USD": 27000000,
+   "1:9900_personal_equity:USD": -27000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "4dc39f16570cb446000b4735b4de89896e4a2b66578cd4c8b76a296a974f2e0f",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 447253231,
+    "reputation": "0x1.a000000000000p+5",
+    "wip_cents": 6346769
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "47ed3def5848b4c3e6c03a3cee834370a9d00d85338afe57f5c915bf1c9c5df0",
+   "practice": "10ee41cb7721deb7c3b6278ed05f6b59082cd9550dcbd6a7cb03be99cab5da6d"
+  },
+  "turn": 17
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 632000000,
+   "1:1100_unbilled_wip:USD": 6517072,
+   "1:1200_receivables:USD": 112982928,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -479500000,
+   "1:5000_associate_salaries:USD": 228000000,
+   "1:9100_personal_cash:USD": 28500000,
+   "1:9900_personal_equity:USD": -28500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "2ddbfe7c72fbba13a9f387d1d8d9f49871d48e2dcf0af4d9fbfd7d8e2dece7f2",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 472982928,
+    "reputation": "0x1.a000000000000p+5",
+    "wip_cents": 6517072
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "7914e1c41ea92e414836ab80d1bbc9b84b8dc2c6a417fe333b93dbfde9661404",
+   "practice": "eac1611b966b498b9437b0380c3fb283f8b601c3e1108ba8d6558d194976be25"
+  },
+  "turn": 18
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 640000000,
+   "1:1100_unbilled_wip:USD": 7193168,
+   "1:1200_receivables:USD": 120206832,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -507400000,
+   "1:5000_associate_salaries:USD": 240000000,
+   "1:9100_personal_cash:USD": 30000000,
+   "1:9900_personal_equity:USD": -30000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "51987c269286ca940fe84327b73256049dc791963d4892bea1bab07ee6d78ebb",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 500206832,
+    "reputation": "0x1.a000000000000p+5",
+    "wip_cents": 7193168
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "d51ded1369dfafedd371a144f7a7fbdcf5301b0ec25e966a893fea2cb3330f38",
+   "practice": "c1a261acf84ebc31b48e8e1ba936da03787a42057e8ac1c9d829fa01f10a16b9"
+  },
+  "turn": 19
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 648000000,
+   "1:1100_unbilled_wip:USD": 4510468,
+   "1:1200_receivables:USD": 124189532,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -528700000,
+   "1:5000_associate_salaries:USD": 252000000,
+   "1:9100_personal_cash:USD": 31500000,
+   "1:9900_personal_equity:USD": -31500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "b443850600720c4abfe7fd7d0d2de80042fd4051ddf78e8754e53d1a0af91a55",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 524189532,
+    "reputation": "0x1.a000000000000p+5",
+    "wip_cents": 4510468
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "ec7dadb7b878c58bc2dc36ef33713c16cc67e0102f426c2b44310ce007a54d7d",
+   "practice": "17e0a55567b677fc27ab425d4ec667db1a27a6459a14c2ba7ddf5a1aa1e9fd5b"
+  },
+  "turn": 20
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 656000000,
+   "1:1100_unbilled_wip:USD": 5309257,
+   "1:1200_receivables:USD": 129640743,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -554950000,
+   "1:5000_associate_salaries:USD": 264000000,
+   "1:9100_personal_cash:USD": 33000000,
+   "1:9900_personal_equity:USD": -33000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "91a9d0c6bb752117e677f5c769d127abebba7009b90d4d122b22ae98978ab899",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 549640743,
+    "reputation": "0x1.a000000000000p+5",
+    "wip_cents": 5309257
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "fdd0d795a371047d989bbd27358e9eaf64291afc883dab9a53f19cf9271d1980",
+   "practice": "e16b754c92ea9da7ea832828e3c11348c82bd20d8f47cfff7499b799aa8d4f25"
+  },
+  "turn": 21
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 664000000,
+   "1:1100_unbilled_wip:USD": 4192425,
+   "1:1200_receivables:USD": 140182575,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -584375000,
+   "1:5000_associate_salaries:USD": 276000000,
+   "1:9100_personal_cash:USD": 34500000,
+   "1:9900_personal_equity:USD": -34500000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "a9675d959b5d7f8552ed76ccdb7eeb2839f6f723c82de1a72e815463572a5a53",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 580182575,
+    "reputation": "0x1.a000000000000p+5",
+    "wip_cents": 4192425
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "d9d5c019f95eccb51304735ecaf3bff563e0dd064bd71b573479bf842c173260",
+   "practice": "c6187e1e455ac2cc383101bfeec4ac62c12bfe7e4f820432ad368a865448d4f9"
+  },
+  "turn": 22
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 672000000,
+   "1:1100_unbilled_wip:USD": 5377180,
+   "1:1200_receivables:USD": 142522820,
+   "1:3000_partners_capital:USD": -500000000,
+   "1:4000_fees:USD": -607900000,
+   "1:5000_associate_salaries:USD": 288000000,
+   "1:9100_personal_cash:USD": 36000000,
+   "1:9900_personal_equity:USD": -36000000,
+   "1:C1000_client_bank:USD": 20000000,
+   "1:C2000_owed_to_clients:USD": -20000000
+  },
+  "digest": "f8f3983b81de0de082a01e7d88c09565047e49cd442983d2b09a8f55495c4e4e",
+  "entries": 7,
+  "kpis": {
+   "1": {
+    "billed_cents": 602522820,
+    "reputation": "0x1.a000000000000p+5",
+    "wip_cents": 5377180
+   }
+  },
+  "log": [],
+  "subs": {
+   "partnership": "7a8fde2e441dd96c522154f935bb7a87ec534420d3be3acddc4e921b4a76ce0e",
+   "practice": "ee218d5dea14da97c15720cfd85eb577c8bb1e8e53fcf66d1294531a4fc8ea31"
+  },
+  "turn": 23
+ }
+]

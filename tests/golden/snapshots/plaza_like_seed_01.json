@@ -1,0 +1,822 @@
+[
+ {
+  "balances": {
+   "1:1000_cash:USD": 5000000,
+   "1:3000_equity:USD": -5000000,
+   "1:D1000_cash:USD": 3525000,
+   "1:D4000_tax_income:USD": -3525000
+  },
+  "digest": "988335021659031efa8476530d77555192f8b8c45427f8e031f03311baf1a99c",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 0,
+    "mean_control_bp": 5438,
+    "org_heat": 1840,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 0,
+    "mean_control_bp": 7000,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [],
+  "subs": {
+   "heat": "fd84c79cd37c6c21d825d467e8a83a30a21a34591566e976e8909295debe3746",
+   "territory": "3e4cc7099a98527c88ef65e2e88a6de2bff8ae8fc2ba68b22c42fe1b2807a1bb",
+   "underworld": "cceae625d5141b44344ab0aeec9d8a3f5f428b7ab42dad189592cc46c60dd48a"
+  },
+  "turn": 0
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 5000000,
+   "1:3000_equity:USD": -5000000,
+   "1:D1000_cash:USD": 7172200,
+   "1:D4000_tax_income:USD": -7172200
+  },
+  "digest": "6ab1483b9450397ad9df42c05c47773f49680415f608e628ea84ee95c558ff6e",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 0,
+    "mean_control_bp": 4693,
+    "org_heat": 1878,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 0,
+    "mean_control_bp": 7000,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested"
+  ],
+  "subs": {
+   "heat": "609c548e1ea58c1a3fc648457a89e4ce383c19c31e5f6e8287d214335370d1be",
+   "territory": "aaaf2e4c447c6404d615faff9893370eaf03ff6035f90b52521069febc5ee0d4",
+   "underworld": "a44a51e08da53ce69b7f2bc6e887d0e6ce25be806f46e0d08db7a9029c7f2e32"
+  },
+  "turn": 1
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 7550000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -2550000,
+   "1:D1000_cash:USD": 7481250,
+   "1:D4000_tax_income:USD": -10481250,
+   "1:D6000_laundered:USD": 3000000
+  },
+  "digest": "11443c939d44672ee86d2874a04ccdcbfeba66d731bed2a7d38b066627322915",
+  "entries": 4,
+  "kpis": {
+   "1": {
+    "hottest_site": 29,
+    "mean_control_bp": 4945,
+    "org_heat": 1907,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 29,
+    "mean_control_bp": 7000,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [],
+  "subs": {
+   "heat": "a8a59b65b5b0f3bb8f160fb6e7bdf2aa796870f3fdf89fa7e00bce8915061f75",
+   "territory": "028bf22d311a1ca017f5f57c163975c8eee473ea8edd382843cbbc81aabf5632",
+   "underworld": "1e79950b360c24ab135f59cc7462f1ccf5e33a3a4469584446ddddf73ab14390"
+  },
+  "turn": 2
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 7550000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -2550000,
+   "1:D1000_cash:USD": 10954100,
+   "1:D4000_tax_income:USD": -13954100,
+   "1:D6000_laundered:USD": 3000000
+  },
+  "digest": "0923b19731aeeff295ab1bd13bd6819b4c7efe01d2e92b03005b2bfdd2342a7d",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 28,
+    "mean_control_bp": 5193,
+    "org_heat": 2252,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 28,
+    "mean_control_bp": 7000,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [],
+  "subs": {
+   "heat": "ccb10c5adafc45e14c0e1c50a99594428f04ff25bbbd159b54c2174917f2c294",
+   "territory": "c971b9e47b05cbe98c863a7a744ec9a04c8f0281fd3a4d1c60695797f746c7e1",
+   "underworld": "c617fc87d19b270d4635bebe34ede214a48f81f56a4eb7fa2d2e20ec526f5caf"
+  },
+  "turn": 3
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 7550000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -2550000,
+   "1:D1000_cash:USD": 14588150,
+   "1:D4000_tax_income:USD": -17588150,
+   "1:D6000_laundered:USD": 3000000
+  },
+  "digest": "609996cba8c3a0ab7dc87e7a6c31f6721b936e3bed59d0038838dffaa9406841",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 27,
+    "mean_control_bp": 5382,
+    "org_heat": 2298,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 27,
+    "mean_control_bp": 7000,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [],
+  "subs": {
+   "heat": "6f8c575f886c674fb77c4d31a4edf67426acf272bc8be267b2251f6ca8a7d36e",
+   "territory": "d4b102f7fde23f180bdcf35829c20dc9a6d5ecae025e7964cdc391e4d2abe4aa",
+   "underworld": "29ee812a47bd07a98754e49b3387857b5cada25f491eccc8e8154f8b99b0f414"
+  },
+  "turn": 4
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 10100000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -5100000,
+   "1:D1000_cash:USD": 15345050,
+   "1:D4000_tax_income:USD": -21345050,
+   "1:D6000_laundered:USD": 6000000
+  },
+  "digest": "9b51ca4e6d510ee900f1f6995d00eaa94e497aed0e5507702b098e28fee10cf4",
+  "entries": 4,
+  "kpis": {
+   "1": {
+    "hottest_site": 55,
+    "mean_control_bp": 5648,
+    "org_heat": 2395,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 55,
+    "mean_control_bp": 5215,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested"
+  ],
+  "subs": {
+   "heat": "b96ae84ac6cd5ddb99b655cfd2e93e39f36a99c000327bd999439e4d86c664e1",
+   "territory": "ffe8c96a67d979a1e992637469407786c2da50850c4861726971f726f8e70bda",
+   "underworld": "4f7224395ebc63c8f9ee2d729e33600e77687132a9bab90935e403a5dd3d53dd"
+  },
+  "turn": 5
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 10100000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -5100000,
+   "1:D1000_cash:USD": 19274850,
+   "1:D4000_tax_income:USD": -25274850,
+   "1:D6000_laundered:USD": 6000000
+  },
+  "digest": "6456eef8d99c256899fc56510b1acbd6bb881d67491b401c0c49002ec6a3e4e4",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 53,
+    "mean_control_bp": 3967,
+    "org_heat": 2420,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 53,
+    "mean_control_bp": 5215,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested",
+   "plaza_contested"
+  ],
+  "subs": {
+   "heat": "ae84aad5970a7c887a23eb221d58ff9a865538805947ebdec356362c2f465de0",
+   "territory": "7076fb4e9b8a04376b76f2a691da1160957925834395e40f917caef786b4b4e1",
+   "underworld": "38c34223e627bfafb589bf86aa84211a2ad3e0afc12af26f301c281f5193c551"
+  },
+  "turn": 6
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 10100000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -5100000,
+   "1:D1000_cash:USD": 22100100,
+   "1:D4000_tax_income:USD": -28100100,
+   "1:D6000_laundered:USD": 6000000
+  },
+  "digest": "9e88dc0e9aa3038d3ab23f8e07cfdba93dec1dd8d3df8e58f721e7af98760830",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 51,
+    "mean_control_bp": 3893,
+    "org_heat": 2461,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 51,
+    "mean_control_bp": 5215,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested"
+  ],
+  "subs": {
+   "heat": "309885c3d67beb8729504a8a481fca566105d18d3f1f430db9835c61397059da",
+   "territory": "07411a24fbfda4b34362ea608e7029db971209bb81b9a7180bf13665bacd7c6d",
+   "underworld": "560f46361ea7ebd97b10f04b17b9868771129a333617aeb525ee4cb6c5114314"
+  },
+  "turn": 7
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 12650000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -7650000,
+   "1:D1000_cash:USD": 21930350,
+   "1:D4000_tax_income:USD": -30930350,
+   "1:D6000_laundered:USD": 9000000
+  },
+  "digest": "979e617b15d0800d0fe84ed7a85b7946fc0eac4355bf6a5f49d99086d3074293",
+  "entries": 4,
+  "kpis": {
+   "1": {
+    "hottest_site": 78,
+    "mean_control_bp": 3991,
+    "org_heat": 2599,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 78,
+    "mean_control_bp": 5215,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [],
+  "subs": {
+   "heat": "f40d0f2871323e112f389ed4a1cf0e51e4c650c06acc8073d659601118d539cb",
+   "territory": "85bdd01de00a001f7049f3c3da5548d2b42c1fc1861c4fc8d7821f0d7f7f50aa",
+   "underworld": "50c43970b9792b49aaabd93975656b261e11517c3dcdfe71354f5ab0377ebbd1"
+  },
+  "turn": 8
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 12650000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -7650000,
+   "1:D1000_cash:USD": 24824300,
+   "1:D4000_tax_income:USD": -33824300,
+   "1:D6000_laundered:USD": 9000000
+  },
+  "digest": "c9da4ea435fb0dff41139018f7b300f7b932f9f40efaca750692e1797994a54b",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 75,
+    "mean_control_bp": 4227,
+    "org_heat": 2824,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 75,
+    "mean_control_bp": 5215,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [],
+  "subs": {
+   "heat": "090b51d9b83a9cfa446a44cb79294ca045782086dd62c2ca20a2b288c6d097f9",
+   "territory": "4bfa70ad1778b46e687b2fd7bbe3893ed909d293d28334110a9a4440b4a937b8",
+   "underworld": "4accb084c5a6979269b9aef0ca623f5adce038441a1285a77176202a75f585bd"
+  },
+  "turn": 9
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 12650000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -7650000,
+   "1:D1000_cash:USD": 27871650,
+   "1:D4000_tax_income:USD": -36871650,
+   "1:D6000_laundered:USD": 9000000
+  },
+  "digest": "6206f4c06c0cc5aa085f285d6d4f226201c83b5186ed8fed06b754b1a8342c09",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 72,
+    "mean_control_bp": 4350,
+    "org_heat": 3103,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 72,
+    "mean_control_bp": 3875,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested"
+  ],
+  "subs": {
+   "heat": "62e479794d95270c3e7f5ec1473247e66412771eec3aabcbddbc5d9d284a1265",
+   "territory": "c50cf0adf94b228284517743586e70f02c0e46f62568c2b40e6c64f0a42a0d76",
+   "underworld": "419e22b25e563b74ae252625de18b4c0293b737a4b51230d776f170777820b79"
+  },
+  "turn": 10
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 15200000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -10200000,
+   "1:D1000_cash:USD": 27998950,
+   "1:D4000_tax_income:USD": -39998950,
+   "1:D6000_laundered:USD": 12000000
+  },
+  "digest": "45e43ee4e2e5da5760b5450d818ffc28df8baa01cba63dd3e3388f7eee85f495",
+  "entries": 4,
+  "kpis": {
+   "1": {
+    "hottest_site": 98,
+    "mean_control_bp": 4589,
+    "org_heat": 3388,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 98,
+    "mean_control_bp": 3875,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [],
+  "subs": {
+   "heat": "624ae8a51db0ed761091b5f949c5136f92da922965b29ec07015381a031fa574",
+   "territory": "abc089ab77431d0e675e85d28849f3c19809728d8d2f2e32fd0f70632586175e",
+   "underworld": "0c5a205f5a7cddc08a51529cd8fa133c49ad3a8080c99351a53c2bbc99c16cfd"
+  },
+  "turn": 11
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 15200000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -10200000,
+   "1:D1000_cash:USD": 31281600,
+   "1:D4000_tax_income:USD": -43281600,
+   "1:D6000_laundered:USD": 12000000
+  },
+  "digest": "c4ed2d28136b550adb937ee87a85c17285e132213bc621b5c4751e44b983369c",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 94,
+    "mean_control_bp": 4136,
+    "org_heat": 3385,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 94,
+    "mean_control_bp": 3875,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested"
+  ],
+  "subs": {
+   "heat": "3f19c6f4ef23b597d17abbff645052c9bfbc5aef01e1de6e8567189f946c1b7f",
+   "territory": "d5d68fee91319d46026fc3b8e0f15b04b807e0490595c374bf38e5cf4e0547ca",
+   "underworld": "21f228755328e12cacd8637ebe6ce0ac0fa321ff04bde107bb816d22ef476288"
+  },
+  "turn": 12
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 15200000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -10200000,
+   "1:D1000_cash:USD": 34177150,
+   "1:D4000_tax_income:USD": -46177150,
+   "1:D6000_laundered:USD": 12000000
+  },
+  "digest": "858733a4efb7c30017d54b4980862fc2f7ab1f306cb48e2b37c309824ae6e6b7",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 90,
+    "mean_control_bp": 4248,
+    "org_heat": 5187,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 90,
+    "mean_control_bp": 3875,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [],
+  "subs": {
+   "heat": "4be2232c4c09618fd44fa58b3c959a6bfe90fc68797790f736b8280f804fec79",
+   "territory": "c43a7b8d007827f2bb4ef3a3f0f5c17487444683c13cdbb8e8783151b8b84a26",
+   "underworld": "a6438d757f39529492b33f089b32143b9b8df0bf241ce89374a2c25a4e532df7"
+  },
+  "turn": 13
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 17750000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -12750000,
+   "1:D1000_cash:USD": 34145500,
+   "1:D4000_tax_income:USD": -49145500,
+   "1:D6000_laundered:USD": 15000000
+  },
+  "digest": "e12eb924cbc8b30b78500ddd1976b62e1e13edc648639cc88ab878002e5dfc4b",
+  "entries": 4,
+  "kpis": {
+   "1": {
+    "hottest_site": 115,
+    "mean_control_bp": 3763,
+    "org_heat": 5249,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 115,
+    "mean_control_bp": 3875,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested"
+  ],
+  "subs": {
+   "heat": "55610e5ea6e5f087d229d36a7b01edfe80ef71b0ab89a0a2170de091115e9ccd",
+   "territory": "0c594c1b6772879f6fc0ac8eccc5659bb6cb4a4a2fc34d524a616d9d01d3bd37",
+   "underworld": "066029d8f6be289641a0a26a41edfb37ec6a1fc5e3ab7a285c5a6876e8071d06"
+  },
+  "turn": 14
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 17750000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -12750000,
+   "1:D1000_cash:USD": 36913650,
+   "1:D4000_tax_income:USD": -51913650,
+   "1:D6000_laundered:USD": 15000000
+  },
+  "digest": "68fb455ac3c5a2160d2c26141ba39c56f31868c3c6c8f22ffe951ce02b2464ca",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 110,
+    "mean_control_bp": 3962,
+    "org_heat": 5376,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 110,
+    "mean_control_bp": 3875,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "boss_removed"
+  ],
+  "subs": {
+   "heat": "50bd1bc21277a98f695cc9850be19e60f7f7903bd6240d18ee6ea5856a7f9c84",
+   "territory": "5ca56f71bb28cdd2aa111b171126530f82ea0fa8cf97dba08854452ba5c9bcde",
+   "underworld": "878dcb8f5eb54cbe7d3ceae3caa36a554ce2fe7342f164fbecef607ba85c1d19"
+  },
+  "turn": 15
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 17750000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -12750000,
+   "1:D1000_cash:USD": 39811150,
+   "1:D4000_tax_income:USD": -54811150,
+   "1:D6000_laundered:USD": 15000000
+  },
+  "digest": "6bc5c978b6ccfbe158f1a62bac5071d3ac9edd6aa9ecd21ce3f2df3ae3adca6f",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 106,
+    "mean_control_bp": 3182,
+    "org_heat": 5294,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 106,
+    "mean_control_bp": 3875,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested"
+  ],
+  "subs": {
+   "heat": "d1c7c3132a9fd3e53bf92032ad2dfe68ca24c8942f2916ba7764eb5197f29f11",
+   "territory": "e791ba1e9e5e9c43a6c7e3fcc4e67158f3705b5e7860434f2aa609490ff31606",
+   "underworld": "32367f29e83708a60a404f2e0e280605835c2a629bf406235848a92197631731"
+  },
+  "turn": 16
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 20300000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -15300000,
+   "1:D1000_cash:USD": 39065300,
+   "1:D4000_tax_income:USD": -57065300,
+   "1:D6000_laundered:USD": 18000000
+  },
+  "digest": "de88fe5e96beb39fd617c37505cc42c603abdbc9bc2befb708f7171115144937",
+  "entries": 4,
+  "kpis": {
+   "1": {
+    "hottest_site": 131,
+    "mean_control_bp": 3294,
+    "org_heat": 5337,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 131,
+    "mean_control_bp": 3875,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [],
+  "subs": {
+   "heat": "99beb8cd09d2a52bd859160c3016d399d416be3b852b15a4281076d4227f4aee",
+   "territory": "ebb1e77aa12b88e551e75ad48b5996c33dbe2eec6d171cceaebaf60aedb44a37",
+   "underworld": "fb1acb7fbe6209f363fdfdedc5b6b97f9be3400c61d3518f8321e273e0adb843"
+  },
+  "turn": 17
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 20300000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -15300000,
+   "1:D1000_cash:USD": 41392250,
+   "1:D4000_tax_income:USD": -59392250,
+   "1:D6000_laundered:USD": 18000000
+  },
+  "digest": "3e3de92d31217b918a1465df79fc8e2e74c525d1bda0cc3492178db622967067",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 126,
+    "mean_control_bp": 3442,
+    "org_heat": 5329,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 126,
+    "mean_control_bp": 3875,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "boss_removed"
+  ],
+  "subs": {
+   "heat": "d1c18c478c333fdfd588dc70dd96747544c7c91703e8e527d82345da13c4714a",
+   "territory": "25fe3fda7cc81037369e57b76065034ec18c06675919df592e22cfbafb60f3cb",
+   "underworld": "da386875e9f4b62926349bb10339e13ccd0342e0249aa512ac0711c2ac66c54a"
+  },
+  "turn": 18
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 20300000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -15300000,
+   "1:D1000_cash:USD": 43815400,
+   "1:D4000_tax_income:USD": -61815400,
+   "1:D6000_laundered:USD": 18000000
+  },
+  "digest": "909f6dd694f9cfee738664e9e06adf9dcb45b06c068c83e92747a63658753c16",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 121,
+    "mean_control_bp": 3624,
+    "org_heat": 6699,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 121,
+    "mean_control_bp": 3875,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [],
+  "subs": {
+   "heat": "d621597308b91170f165b19a876c1f03ed578e2b6edefc1b2763bd0ca2b3aa74",
+   "territory": "915afa6e5b9e82c5a979c0fd067f9296340c9b24df75e5f371d6edf2cb5204e1",
+   "underworld": "79a999cc0d64b6918ec1f43e066ea3f65372dda1f1b3e2dcb139b62e2fc3e980"
+  },
+  "turn": 19
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 22850000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -17850000,
+   "1:D1000_cash:USD": 43356850,
+   "1:D4000_tax_income:USD": -64356850,
+   "1:D6000_laundered:USD": 21000000
+  },
+  "digest": "ad322727417a1bf796c4e2c9fc97a2ee381b780d169eafdc09fad8c6fe0ebd20",
+  "entries": 4,
+  "kpis": {
+   "1": {
+    "hottest_site": 145,
+    "mean_control_bp": 3200,
+    "org_heat": 6692,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 145,
+    "mean_control_bp": 3120,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested",
+   "plaza_contested",
+   "boss_removed"
+  ],
+  "subs": {
+   "heat": "2e04bb19ee56db86807962c80181e357a55621f1aacfdb3189ba0478a164c03d",
+   "territory": "fa5fe4c332c4187b41eb716eef42c4592c161db767fc44bbcb79f719f8cf74fe",
+   "underworld": "9fdb2c4ec79f7ca52b079d8f73fc07ca6d7a0c1365bba1cdbb867704898cc3a5"
+  },
+  "turn": 20
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 22850000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -17850000,
+   "1:D1000_cash:USD": 45721950,
+   "1:D4000_tax_income:USD": -66721950,
+   "1:D6000_laundered:USD": 21000000
+  },
+  "digest": "04e02de33ba6624ce557dc33f756e70a1f975a06d2d9dd31bb818a02a7f80e75",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 139,
+    "mean_control_bp": 2449,
+    "org_heat": 6635,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 139,
+    "mean_control_bp": 3120,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested"
+  ],
+  "subs": {
+   "heat": "0e9630f49e11cef29fcc9811c8fdd3f9b0055eee08c1409fddea60db0cf85b97",
+   "territory": "ea98937cd00240b1e3a5356751b5180e71e5d0ee5e24f65b0fb2643fe3b3c9d4",
+   "underworld": "a369a00009e7d1abfb6748eba2f862d806f41747e6c5bc9604b81df4d096833d"
+  },
+  "turn": 21
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 22850000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -17850000,
+   "1:D1000_cash:USD": 47463000,
+   "1:D4000_tax_income:USD": -68463000,
+   "1:D6000_laundered:USD": 21000000
+  },
+  "digest": "10e6d88df2ae90f367772c9d9db9c20dcb2b4aca5f061e4d603b6e75ec077fc9",
+  "entries": 2,
+  "kpis": {
+   "1": {
+    "hottest_site": 133,
+    "mean_control_bp": 1608,
+    "org_heat": 6760,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 133,
+    "mean_control_bp": 3120,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested",
+   "boss_removed"
+  ],
+  "subs": {
+   "heat": "1874c789c8e3dbb0ca3b718842c2c16da25f5c9453d2e7a1dedb45953300d212",
+   "territory": "617ea321c511bc69e21065c538052423301f587c905e1fb028d01da197d15a66",
+   "underworld": "4090bf57853d2013428a06dcfa4e2cbb730eef18379bf375f660ea1ca32ead1c"
+  },
+  "turn": 22
+ },
+ {
+  "balances": {
+   "1:1000_cash:USD": 25400000,
+   "1:3000_equity:USD": -5000000,
+   "1:4100_front_revenue:USD": -20400000,
+   "1:D1000_cash:USD": 45508150,
+   "1:D4000_tax_income:USD": -69508150,
+   "1:D6000_laundered:USD": 24000000
+  },
+  "digest": "fa9094e2304a98261c69709c123f5f59c5c94cedc88dd762f4716d57d4dad186",
+  "entries": 4,
+  "kpis": {
+   "1": {
+    "hottest_site": 156,
+    "mean_control_bp": 1388,
+    "org_heat": 6855,
+    "plazas_held": 2
+   },
+   "2": {
+    "hottest_site": 156,
+    "mean_control_bp": 3120,
+    "org_heat": 0,
+    "plazas_held": 1
+   }
+  },
+  "log": [
+   "plaza_contested"
+  ],
+  "subs": {
+   "heat": "74cc0f515731bc665a658bded251e021a9cc59f817679c197240587a28728925",
+   "territory": "247fa1639e00412b2948de05526a949b66998e111e5c9aa37d00c5dc0f3d0ad8",
+   "underworld": "acbfa8268d5a5f09920dcec090845db011b2e5aca0608e9c13f76599fc99e98c"
+  },
+  "turn": 23
+ }
+]
