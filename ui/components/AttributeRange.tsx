@@ -2,7 +2,7 @@ import { attributeTier, rangeText, type Range } from '../lib/attr';
 
 interface Props {
   range: Range;
-  label?: string; // accessible name, e.g. "Software engineering"
+  label?: string; // accessible name, e.g. a skill's label
 }
 
 /** A revealed attribute: "14–17" while uncertain, "14" once known, colored by midpoint. */

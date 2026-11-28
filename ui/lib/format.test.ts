@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
   formatBpPercent,
+  formatBpShort,
+  formatHours,
   formatMoney,
   formatMoneyShort,
   formatMoneyWhole,
@@ -79,5 +81,18 @@ describe('parseDollars', () => {
     ['', 0],
   ])('%s -> %i cents', (text, cents) => {
     expect(parseDollars(text)).toBe(cents);
+  });
+});
+
+describe('hours and short percents (0.2)', () => {
+  it('formats hours from tenths', () => {
+    expect(formatHours(1118)).toBe('1,118 h');
+    expect(formatHours(61.5)).toBe('61.5 h');
+    expect(formatHours(0)).toBe('0 h');
+  });
+  it('formats basis points to one decimal', () => {
+    expect(formatBpShort(7690)).toBe('76.9%');
+    expect(formatBpShort(10000)).toBe('100.0%');
+    expect(formatBpShort(9)).toBe('0.1%');
   });
 });

@@ -2,7 +2,8 @@
 seeded noise per member, thresholds in basis points, the MP's election and removal) and
 TST `tst/sim/finance/board.py` (a board's confidence in the CEO and its removal).
 
-A `Body` has members with integer weights (points, shares, seats) and each member's
+A `Body` has members with exact weights (integers or, from 0.2, `Fraction`s: points, shares,
+seats; PT's lockstep points step by 2.5 and a promise may add any amount) and each member's
 confidence in the leader (0..100). A `Motion` passes when the yes weight reaches its
 threshold of the votes cast. Each member's ballot is their utility plus noise; the noise is
 drawn per (motion, member) from a stream the game passes in, so a tally does not depend on
@@ -14,6 +15,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, replace
+from fractions import Fraction
 from typing import Final, Literal
 
 from simcore.kernel.errors import InvalidMotionError
@@ -25,12 +27,13 @@ CONFIDENCE_MAX: Final = 100.0
 CONFIDENCE_NEUTRAL: Final = 50.0
 
 type MotionStatus = Literal["open", "passed", "failed"]
+type Weight = int | Fraction  # exact: a float's points become `Fraction(points)` exactly
 
 
 @dataclass(frozen=True, slots=True)
 class Member:
     person_id: int
-    weight: int  # votes it carries: 1 each, points, shares
+    weight: Weight  # votes it carries: 1 each, points, shares
     confidence: float = CONFIDENCE_NEUTRAL  # in the leader, 0..100
 
 
@@ -47,8 +50,9 @@ class Body:
         if ids != sorted(set(ids)):
             raise InvalidMotionError(f"body {self.id}: members must be unique, sorted by id")
         for m in self.members:
-            if isinstance(m.weight, bool) or not isinstance(m.weight, int) or m.weight < 0:
-                raise InvalidMotionError(f"body {self.id}: weights must be non-negative ints")
+            exact = isinstance(m.weight, int | Fraction) and not isinstance(m.weight, bool)
+            if not exact or m.weight < 0:
+                raise InvalidMotionError(f"body {self.id}: weights must be non-negative and exact")
 
     def member(self, person_id: int) -> Member:
         for m in self.members:
@@ -57,7 +61,7 @@ class Body:
         raise InvalidMotionError(f"{person_id} is not a member of body {self.id}")
 
     @property
-    def total_weight(self) -> int:
+    def total_weight(self) -> Weight:
         return sum(m.weight for m in self.members)
 
     def mean_confidence(self) -> float:
@@ -65,7 +69,7 @@ class Body:
         total = self.total_weight
         if total == 0:
             return CONFIDENCE_NEUTRAL
-        return sum(m.confidence * m.weight for m in self.members) / total
+        return float(sum(m.confidence * float(m.weight) for m in self.members) / total)
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,8 +81,8 @@ class Motion:
     threshold_bp: int  # yes weight needed, of the weight cast
     opened_turn: int
     status: MotionStatus = "open"
-    yes_weight: int = 0
-    no_weight: int = 0
+    yes_weight: Weight = 0
+    no_weight: Weight = 0
     ballots: tuple[tuple[int, bool], ...] = ()  # (person id, yes), sorted by person id
 
     def __post_init__(self) -> None:
@@ -115,13 +119,14 @@ def tally(
     fixed: Mapping[int, bool] | None = None,
 ) -> Motion:
     """Resolve a motion. Each member votes yes when utility + noise > 0, unless `fixed`
-    gives their vote (a proposer, a subject). Weights are integers, so the result is exact:
+    gives their vote (a proposer, a subject). Weights are exact, so the result is exact:
     passed when yes * 10000 >= threshold * (yes + no), and failed when nobody voted."""
     if motion.status != "open":
         raise InvalidMotionError(f"motion {motion.id} is already {motion.status}")
     if motion.body_id != body.id:
         raise InvalidMotionError(f"motion {motion.id} is not before body {body.id}")
-    yes = no = 0
+    yes: Weight = 0
+    no: Weight = 0
     ballots: list[tuple[int, bool]] = []
     for m in body.members:  # sorted by id; each draw is keyed by the member, not the order
         if fixed is not None and m.person_id in fixed:

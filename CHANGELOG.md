@@ -2,6 +2,30 @@
 
 Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011).
 
+## [0.2.0] - 2026-11-28 (SC-2b, PT-M19b)
+
+The lift from Partner Track (SC-0012). A minor release: interfaces are added and two change (`CaseKind` gains `draws`; `Member.weight` widens to exact rationals). **No consumer's results move:** 0.1's draws are the default draw policy, every fixture consumer's golden files and `tests/determinism/` are unchanged, and Partner Track's golden snapshots and `state_hashes.json` are unchanged on 0.2 (its digest encodes each lifted class under its recorded name, Reece's decision of 2026-11-28).
+
+### Added
+
+- `simcore.people`: generated people, the reveal, growth with learning, area familiarity, strain and burnout, and the people phase, lifted from PT's `ptk/sim/people/` (the founding-partner build stays PT's). Shared balance schemas in `simcore.people.config`; a game's roles, levels and keys as `Protocol`s; a role's tier draw, portability and admissions, the starting-strain stream and the strain factor are passed in.
+- `simcore.hiring`: search, candidate, offer, per-person state and pay-policy models; the offer, morale and resignation formulas (PT's).
+- `simcore.org`: unit, membership, hiring-plan, org-person, nudge and org-state models; the span, manager-quality, morale-term, mentoring, raise and pitch formulas (PT's).
+- `simcore.actions`: `ActionRegistry` (kinds and handlers by exact class, a fallback, replay payloads) and `action_payload`, from PT's dispatcher.
+- `simcore.kernel.fastcopy` (PT-M18's `replace`); `InvalidPersonError`, `UnknownKnowledgeActionError`, `InvalidActionError` (PT's codes).
+- `simcore.cases`: `DrawPolicy`, `IntegerDraws` (the default: 0.1's draws) and `UniformSlots` (PT's risk cases' vector-a-month draws), on `CaseKind.draws`.
+- `ui/`: `formatHours`, `formatBpShort`, `strainBand`, and `lib/attr.test.ts`.
+- Tests: the three fixture consumers' people (generation, the jumped sub-stream for appended areas, clamps through growth, strain and reveal, the people phase on a consumer's own state), hiring and org shapes; the action registry; `fastcopy`; draw policies and exact weights.
+
+### Changed
+
+- `Member.weight`, `Body.total_weight`, `Motion.yes_weight`/`no_weight`: `int | Fraction` (exact), so a points-weighted body tallies without rounding.
+- `ui/lib/attr.ts`: ranges are `{lo, hi}` (was `{min, max}`); `byStrength` sorts items that are ranges with a label. Plaza's copy changes at its upgrade (docs/adoption.md).
+
+### Cut to 0.3 (SC-0012)
+
+Hiring's and org's phases and actions, seats, authority and pitches; the events framework; `automation/`, `founder/`, `family/`; PT's risk cases and votes on `Case` and `Body`; PT-M19a's cuts 3-5.
+
 ## [0.1.0] - 2026-11-27 (SC-1)
 
 The first release: the package Partner Track's SC-2 and Plaza's PL-M0 start from. No game depends on it yet, so no consumer's results move.
