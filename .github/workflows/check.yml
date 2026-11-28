@@ -18,7 +18,7 @@ permissions:
 env:
   # Plan guard 12 (SC-0010 4, SC-0011 2): the consumer whose golden snapshots and state cache
   # run against this candidate, at a fixed commit (Reece77/LawGame is public: no token).
-  PT_REF: b5a41b89b4b713d2e99078f835982cc465be7523  # PT-M19b's branch with the lifted code
+  PT_REF: b2561771fb1197b7765299bd2095188ba367551a  # PT-M19's branch: currencies in the books, snapshots re-recorded
 
 jobs:
   check:

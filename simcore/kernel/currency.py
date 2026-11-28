@@ -113,12 +113,9 @@ def convert(
     rounded half to even once."""
     if source == target:
         return amount
-    exact = (
-        amount
-        * _rate(table, rates, source)
-        * table.scale(source)
-        / (_rate(table, rates, target) * table.scale(target))
-    )
+    into = _rate(table, rates, source) * table.scale(source)
+    out_of = _rate(table, rates, target) * table.scale(target)
+    exact = amount * into / out_of  # money-exact: Fraction (exact; rounded once below)
     return round_half_even(exact.numerator, exact.denominator)
 
 
