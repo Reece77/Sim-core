@@ -43,3 +43,36 @@ What each game changes to run on a release. Measured against TST `main` `3da2f5b
 ## Plaza (PL-M0)
 
 - Start on sim-core 0.2 (or 0.1 for the kernel, books, cases and governance if PL-M0 runs before SC-2 finishes). Register Plaza's streams from 20, avoiding 200-299. `tests/consumers/plaza_like.py` is a worked example of heat, territory, the dirty/clean books with a leaky bridge, investigations and the council; Plaza's real providers replace it, and its first territory milestone (PL-M3a) is the gate for freezing the interfaces at 1.0.
+
+## 0.2 (SC-2b, PT-M19b; SC-0012)
+
+What 0.2 adds, what each game changes to take it, and what is cut to 0.3. No consumer's results move.
+
+### Partner Track (PT-M19b)
+
+1. **Pin `v0.2.0`.** Delete the lifted copies: `ptk/sim/people/` (except the founding-partner build, kept as `ptk/sim/founding.py`), `ptk/sim/fastcopy.py`, `hiring/models.py` and the offer, morale and resignation formulas, `org/models.py` and `org/formulas.py`, and the dispatcher of `actions/__init__.py`. What stays PT's is renamed so no PT path shadows a sim-core package: `hiring/` → `recruitment/`, `org/` → `firmorg/` (the `org.actions` module-name check keeps matching), `actions/` → `player_actions.py`.
+2. **Renamed fields** (values and field order unchanged): `Employment.firm_id`, `Search`/`Candidate`/`Offer.firm_id`, `OrgUnit`/`HiringPlan.firm_id` → `entity_id`; `RevealState.observer_firm_id` → `observer_id`; `Person.school_tier` → `tier`, `bar_admissions` → `admissions`, `founding_partner` → `founding_member`; `WorkMonth.practice_tenths` → `area_tenths`; `Search.school_tiers` → `tiers`; `OrgUnit.practice` → `area`; `OrgState.firm_units`/`firm_plans` → `entity_units`/`entity_plans`; `HiringPlan.campus` → `channel == "campus"`. Mappers write the same columns; the API's field names do not change.
+3. **PT's rules behind the general code:** `ptk/sim/staff.py` (`new_person`: a lawyer's school tier first, admissions past trainee, partners' portability, the `us` name pool; `starting_strain` on PT's `strain` stream; `people_phase` with PT-M6's modifiers as the strain factor); `GameData.area_keys` (the practices) and `familiarity_main_draws`; `ResignBalance.lateral_market_pull`. `player_actions.py` registers each system's kinds with sim-core's `ActionRegistry` (hiring as the fallback, as before).
+4. **The state digest:** `ptk.balance.state_cache.LIFTED` maps each lifted class, and each PT state class whose package was renamed (the seat models), to its recorded name (Reece, 2026-11-28), so `state_hashes.json` is unchanged.
+5. **UI:** copy `ui/` to `frontend/src/core/` and pin its manifest; delete `lib/format.ts`, `lib/attr.ts` and `components/AttributeRange.tsx` and import `src/core/`.
+
+### Plaza
+
+- Upgrade as its own sub-task. `ui/lib/attr.ts` ranges become `{lo, hi}` and `byStrength` takes ranges with a label (no Plaza file uses either at PL-M0's close; check before copying).
+- Use `simcore.people` for its members: its levels, areas (territories) and roles are data; pass its tier and portability rules and its starting-strain stream (from Plaza's own rows). `simcore.hiring`'s and `simcore.org`'s models and formulas and `simcore.actions.ActionRegistry` are ready; Plaza writes its own recruiting, org and event phases until 0.3.
+- `CaseKind.draws`: the default (`IntegerDraws`) is 0.1's; nothing moves.
+
+### Tech Startup Tycoon (SC-3)
+
+- Nothing changes: SC-3 takes the kernel and registries only. TST's own people, hiring, org and actions stay TST's (SC-4 is deferred).
+
+### Cut to 0.3
+
+| Move | Why it waits |
+| --- | --- |
+| Hiring's phases and actions (searches, campus, payroll, morale and departures, tag reveals, the delegate hook) | Ten PT domain imports (pay scales, offices, the macro's lateral market, pro bono, rankings, reputation) and the whole game state: needs a recruiting-context provider |
+| Org's phases, rules, delegates, reports and actions; seats, authority, pitches | Sixteen domain imports; law-shaped seat data |
+| The events framework (director, triggers, effects, templates, render, colleagues, text kinds; PT's event service and validator) | Its records carry a client, a matter and a practice in digest order; law's triggers and effects: needs a subject/target design |
+| `automation/`, `founder/`, `family/` | The plan's cut line |
+| PT's risk cases on `Case`, its votes on `Body` | Their records carry more than `Case`/`Motion` and are in PT's digest; claimants' drops and offers are monthly events the machinery does not run. The draw policy (`UniformSlots`, shown to reproduce PT's stage and outcome draws) and exact weights are in 0.2 |
+| PT-M19a's cuts 3-5 (`GameState` as a `CoreState`, `LogItem.entity_id`, the inbox's render half) | The first changes the root's digest structure; the others were not attempted. Cuts 1-2 go to PT-M19 (its brief) |

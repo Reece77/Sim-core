@@ -6,6 +6,10 @@ formatters; money arrives as integer cents), `lib/attr.ts` (attribute ranges and
 `lib/slug.ts`, their tests, and four components (`AttributeRange`, `MoraleBar`,
 `ScreenState`, `ScreenErrorBoundary`; React and Mantine, as in both games).
 
+0.2 (SC-0012) takes Partner Track's additions: `formatHours` and `formatBpShort`, ranges as
+`{lo, hi}` (one shape for every game), a strain band beside the morale band, and its
+`byStrength`.
+
 Games copy this folder into `frontend/src/core/` and check it against the `MANIFEST.json` of
 the tag they pin: `python tools/ui_manifest.py --check frontend/src/core` (run from a
 sim-core checkout at that tag). Never edit a copy: change it here and release.

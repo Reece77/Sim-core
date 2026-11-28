@@ -181,3 +181,84 @@ def test_confidence_is_clamped_and_bodies_are_checked() -> None:
         Body(1, "b", (Member(2, 1), Member(1, 1)))
     with pytest.raises(InvalidMotionError, match="threshold"):
         Motion(1, 1, "x", None, 0, 0)
+
+
+# --- 0.2: per-kind draw policies and exact rational weights ------------------------------
+
+
+def _replica_span(u: float, lo: int, hi: int) -> int:
+    """PT's `risk.formulas.span`, written out: an integer uniform on [lo, hi] from one u."""
+    return lo + min(hi - lo, int(u * (hi - lo + 1)))
+
+
+@pytest.mark.parametrize("seed", range(1, 30))
+def test_uniform_slots_reproduce_a_vector_a_month_case(seed: int) -> None:
+    """A kind drawing PT's way (five uniforms a month, stage slot 1, outcome slot 3, range
+    slot 4) ends each stage and decides the outcome exactly as a hand-written replica of PT's
+    claim month does with the same generators."""
+    from simcore.cases import UniformSlots
+
+    stream_table = StreamTable.build({"case_x": 141})
+    rng = RngFactory(seed, stream_table)
+    stages = (StageDef("notice", 1, 2), StageDef("investigation", 3, 8), StageDef("trial", 1, 3))
+    kind = CaseKind(
+        key="claim",
+        stages=stages,
+        win=OutcomeDef("claimant"),
+        lose=OutcomeDef("firm"),
+        draws=UniformSlots(size=5, stage_slot=1, outcome_slot=3, range_slot=4),
+    )
+    odds = 1000 + 300 * seed
+    case = open_case(
+        kind, case_id=7, entity_id=1, subject_id=2, turn=10, true_odds_bp=odds,
+        gen=rng.stream(10, "case_x", 7),
+    )  # fmt: skip
+    u = rng.stream(10, "case_x", 7).random(5)
+    assert case.stage_until == 10 + _replica_span(float(u[1]), 1, 2)
+    turn, until, stage = 10, case.stage_until, 0
+    while case.open:
+        turn += 1
+        case = advance(kind, case, turn, rng.stream(turn, "case_x", 7))
+        if turn < until:
+            continue
+        u = rng.stream(turn, "case_x", 7).random(5)
+        if stage + 1 < len(stages):
+            stage += 1
+            st = stages[stage]
+            until = turn + _replica_span(float(u[1]), st.min_months, st.max_months)
+            assert (case.stage_index, case.stage_until) == (stage, until)
+        else:
+            assert case.outcome == ("claimant" if float(u[3]) < odds / 10000 else "firm")
+
+
+def test_the_default_policy_is_point_ones() -> None:
+    from simcore.cases import DEFAULT_DRAWS, IntegerDraws
+
+    assert KIND.draws is DEFAULT_DRAWS and isinstance(DEFAULT_DRAWS, IntegerDraws)
+
+
+def test_uniform_slots_must_index_the_vector() -> None:
+    from simcore.cases import UniformSlots
+
+    with pytest.raises(InvalidCaseError):
+        UniformSlots(size=2, stage_slot=0, outcome_slot=2, range_slot=0)
+
+
+def test_fractional_weights_tally_exactly() -> None:
+    """PT's lockstep points step by 2.5 and promises add any amount: exact `Fraction`s tally
+    without rounding (a float sum could put a vote on the wrong side of its threshold)."""
+    from fractions import Fraction
+
+    points = [Fraction(25, 2), Fraction(1, 10), Fraction(2, 10), Fraction(7, 10)]
+    body = Body(1, "b", tuple(Member(i + 1, w) for i, w in enumerate(points)))
+    motion = Motion(1, 1, "m", None, 5000, 0)
+    out = tally(
+        body, motion, lambda m: 0.0, lambda _pid: 0.0, fixed={1: False, 2: True, 3: True, 4: True}
+    )
+    assert out.yes_weight == Fraction(1) and out.no_weight == Fraction(25, 2)
+    assert out.status == "failed"
+    assert body.total_weight == Fraction(135, 10)
+    with pytest.raises(InvalidMotionError):
+        Body(2, "b", (Member(1, 0.5),))  # type: ignore[arg-type]
+    with pytest.raises(InvalidMotionError):
+        Body(2, "b", (Member(1, Fraction(-1, 2)),))

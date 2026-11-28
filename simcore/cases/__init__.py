@@ -13,14 +13,18 @@ and the reveal:
 - stages run in order and never skip; a response can shift the odds or end the case at once
   (a settlement, a plea);
 - every draw uses one generator per case per month, from a stream the game passes in
-  (`rng.stream(turn, game_stream, case_id)` at the call site), in a fixed order: a stage's
-  length, then (at the last stage's end) the outcome.
+  (`rng.stream(turn, game_stream, case_id)` at the call site); what is drawn from it is the
+  kind's **draw policy** (0.2): when a stage ends, whether the outcome goes the first way and
+  where the shown range sits. `IntegerDraws` (the default) is 0.1's: integers drawn as they are
+  needed, in a fixed order (at opening the range's placement, then the first stage's length;
+  at a stage's end the next length; at the last stage's end the outcome). `UniformSlots` is PT's
+  risk cases': one vector of uniforms a month, each decision reading its own slot.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
-from typing import Final
+from dataclasses import dataclass, field, replace
+from typing import Final, Protocol
 
 import numpy as np
 
@@ -53,6 +57,88 @@ class OutcomeDef:
     effects: tuple[Effect, ...] = ()
 
 
+class DrawPolicy(Protocol):
+    """What a case draws each month it is opened or reaches a stage's end (0.2). `month`
+    turns the month's generator into the month's draws; the other calls read them."""
+
+    def month(self, gen: np.random.Generator) -> object: ...
+
+    def stage_until(self, stage: StageDef, turn: int, draws: object, *, opening: bool) -> int:
+        """The last month of `stage`, entered at `turn` (opening: the case's first stage)."""
+        ...
+
+    def won(self, true_odds_bp: int, draws: object) -> bool:
+        """Whether the case goes the first outcome's way, at the last stage's end."""
+        ...
+
+    def shown(self, band_bp: int, true_bp: int, draws: object) -> tuple[int, int]:
+        """The shown range's bounds before clamping: `band_bp` wide around the truth."""
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class IntegerDraws:
+    """0.1's draws, unchanged: integers drawn lazily from the month's generator."""
+
+    def month(self, gen: np.random.Generator) -> object:
+        return gen
+
+    def stage_until(self, stage: StageDef, turn: int, draws: object, *, opening: bool) -> int:
+        assert isinstance(draws, np.random.Generator)
+        length = int(draws.integers(stage.min_months, stage.max_months + 1))
+        return turn + length - 1 if opening else turn + length
+
+    def won(self, true_odds_bp: int, draws: object) -> bool:
+        assert isinstance(draws, np.random.Generator)
+        return int(draws.integers(0, ODDS_MAX)) < true_odds_bp
+
+    def shown(self, band_bp: int, true_bp: int, draws: object) -> tuple[int, int]:
+        assert isinstance(draws, np.random.Generator)
+        below = int(draws.integers(0, band_bp + 1))
+        return true_bp - below, true_bp - below + band_bp
+
+
+@dataclass(frozen=True, slots=True)
+class UniformSlots:
+    """One vector of `size` uniforms in [0, 1) a month (`gen.random(size)`), each decision
+    reading its own slot (PT's claims, discipline cases and inquiries): a stage ends `span(u)`
+    months after the month it starts, `span(u) = lo + min(hi - lo, int(u x (hi - lo + 1)))`;
+    the case goes the first way when `u < odds`; the range sits `u x band` below the truth.
+    Every month's generator is fresh, so a month that decides nothing may draw nothing."""
+
+    size: int
+    stage_slot: int
+    outcome_slot: int
+    range_slot: int
+
+    def __post_init__(self) -> None:
+        if not all(
+            0 <= i < self.size for i in (self.stage_slot, self.outcome_slot, self.range_slot)
+        ):
+            raise InvalidCaseError("draw slots must index the month's vector")
+
+    def month(self, gen: np.random.Generator) -> object:
+        return [float(x) for x in gen.random(self.size)]
+
+    def _u(self, draws: object, slot: int) -> float:
+        assert isinstance(draws, list)
+        return float(draws[slot])
+
+    def stage_until(self, stage: StageDef, turn: int, draws: object, *, opening: bool) -> int:
+        lo, hi = stage.min_months, stage.max_months
+        return turn + lo + min(hi - lo, int(self._u(draws, self.stage_slot) * (hi - lo + 1)))
+
+    def won(self, true_odds_bp: int, draws: object) -> bool:
+        return self._u(draws, self.outcome_slot) < true_odds_bp / ODDS_MAX
+
+    def shown(self, band_bp: int, true_bp: int, draws: object) -> tuple[int, int]:
+        below = int(self._u(draws, self.range_slot) * band_bp)
+        return true_bp - below, true_bp - below + band_bp
+
+
+DEFAULT_DRAWS: Final = IntegerDraws()
+
+
 @dataclass(frozen=True, slots=True)
 class CaseKind:
     key: str
@@ -62,6 +148,7 @@ class CaseKind:
     settled: tuple[OutcomeDef, ...] = ()  # outcomes a response can end the case with
     odds_band_bp: int = 2000  # the shown range's width
     warn_months: int = 1  # a stage's end is warned this many months ahead
+    draws: DrawPolicy = field(default=DEFAULT_DRAWS, compare=False)  # 0.2: what a month draws
 
     def __post_init__(self) -> None:
         if not self.stages:
@@ -127,15 +214,11 @@ def _clamp_bp(x: int) -> int:
     return min(max(x, 0), ODDS_MAX)
 
 
-def _length(stage: StageDef, gen: np.random.Generator) -> int:
-    return int(gen.integers(stage.min_months, stage.max_months + 1))
-
-
-def _shown(kind: CaseKind, true_bp: int, gen: np.random.Generator) -> tuple[int, int]:
-    """A range of width odds_band around the true odds, placed by one uniform draw, clamped
+def _shown(kind: CaseKind, true_bp: int, draws: object) -> tuple[int, int]:
+    """A range of width odds_band around the true odds, placed by the kind's draw, clamped
     to 0..10000 (so it always contains the truth)."""
-    below = int(gen.integers(0, kind.odds_band_bp + 1))
-    return _clamp_bp(true_bp - below), _clamp_bp(true_bp - below + kind.odds_band_bp)
+    low, high = kind.draws.shown(kind.odds_band_bp, true_bp, draws)
+    return _clamp_bp(low), _clamp_bp(high)
 
 
 def open_case(
@@ -148,10 +231,12 @@ def open_case(
     true_odds_bp: int,
     gen: np.random.Generator,
 ) -> Case:
-    """A new case at its first stage. Draws: the shown range's placement, the stage length."""
+    """A new case at its first stage. Draws (by the kind's policy): the shown range's
+    placement, the stage's end."""
     if not 0 <= true_odds_bp <= ODDS_MAX:
         raise InvalidCaseError("true odds must be 0..10000 bp")
-    low, high = _shown(kind, true_odds_bp, gen)
+    draws = kind.draws.month(gen)
+    low, high = _shown(kind, true_odds_bp, draws)
     return Case(
         id=case_id,
         kind=kind.key,
@@ -159,7 +244,7 @@ def open_case(
         subject_id=subject_id,
         opened_turn=turn,
         stage_index=0,
-        stage_until=turn + _length(kind.stages[0], gen) - 1,
+        stage_until=kind.draws.stage_until(kind.stages[0], turn, draws, opening=True),
         shown_low_bp=low,
         shown_high_bp=high,
         true_odds_bp=true_odds_bp,
@@ -194,14 +279,16 @@ def respond(kind: CaseKind, case: Case, response: str, turn: int) -> Case:
 
 def advance(kind: CaseKind, case: Case, turn: int, gen: np.random.Generator) -> Case:
     """The case's month: nothing before its stage's last month; then the next stage (one at a
-    time, never skipping) with its drawn length, or after the last stage the outcome, drawn
-    with the true odds."""
+    time, never skipping) with its drawn end, or after the last stage the outcome, drawn with
+    the true odds (by the kind's draw policy)."""
     if not case.open or turn < case.stage_until:
         return case
+    draws = kind.draws.month(gen)
     if case.stage_index + 1 < len(kind.stages):
         nxt = case.stage_index + 1
-        return replace(case, stage_index=nxt, stage_until=turn + _length(kind.stages[nxt], gen))
-    won = int(gen.integers(0, ODDS_MAX)) < case.true_odds_bp
+        until = kind.draws.stage_until(kind.stages[nxt], turn, draws, opening=False)
+        return replace(case, stage_index=nxt, stage_until=until)
+    won = kind.draws.won(case.true_odds_bp, draws)
     return replace(case, outcome=kind.win.name if won else kind.lose.name, closed_turn=turn)
 
 

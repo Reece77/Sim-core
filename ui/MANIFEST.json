@@ -1,11 +1,12 @@
 {
- "components/AttributeRange.tsx": "ee7afda9ebe541ed2778bea8faaedccf9d6be8444e58b3a13e79a230bca66c3a",
+ "components/AttributeRange.tsx": "f1f59e7ad75debdd74ca8bd0f6a19e2452e6fb44219022e6d9e87ec261e1798b",
  "components/MoraleBar.tsx": "fa216ab0ff3f3248b2a26fbdce74197ca05d49097369c714742d5af65dfe5938",
  "components/ScreenErrorBoundary.tsx": "8237ef617b6f3c87c9c5b74c27b56708410d560970e7f850c955588e62f62fbe",
  "components/ScreenState.tsx": "f1ad342ce537e3fcfc3ee671c688715e35c5982b9c3f05f1d7fce0eceb7c7113",
- "lib/attr.ts": "4044d73be62471a7002abc5c4f865e2631df559257e25ea4f3fffe68f3bd8fdd",
- "lib/format.test.ts": "d62da68755e69796f603eba03abae08da1630f05f85179a4ea78351553c72ded",
- "lib/format.ts": "16f651a6d72982fb148d87698187c5b7b89339557dd2eee2c835c50712f7560f",
+ "lib/attr.test.ts": "3914044ff70e340eff62836f07778413ef347e52cdef33b9cf0ab93ea35d2801",
+ "lib/attr.ts": "50d523c426958471bd16ad4cc2d21577e225fda7eb169bcb688a2aba8385a233",
+ "lib/format.test.ts": "a504672d969629487437fa926dab2b34b5d962bc598795c0632f969f549149b5",
+ "lib/format.ts": "0191e7e79305f36abd703bb38bebbc8d41a4e0d80ed072a306c08f9a235da804",
  "lib/slug.test.ts": "66791b467e319f1e4dbad93849370497483cbcbce67db7705ebb4d91bd73f7d9",
  "lib/slug.ts": "c3267c2fdd9bed2b62f81411fa10ef2271872f89d7db4b6414cd2b376abd8dea"
 }

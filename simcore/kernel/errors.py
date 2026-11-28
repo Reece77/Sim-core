@@ -89,3 +89,22 @@ class HiddenValueError(SimError):
     """A view or prompt would carry a value marked hidden (SC-0008)."""
 
     code = "hidden_value"
+
+
+# --- People (0.2: lifted from PT with the same codes) ---------------------------------------
+
+
+class InvalidPersonError(SimError):
+    """A person was asked for with a role and level that do not fit."""
+
+    code = "invalid_person"
+
+
+class UnknownKnowledgeActionError(SimError):
+    code = "unknown_knowledge_action"
+
+
+class InvalidActionError(SimError):
+    """An immediate action breaks a rule (TST ADR-0014)."""
+
+    code = "invalid_action"
