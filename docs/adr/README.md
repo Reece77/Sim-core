@@ -18,6 +18,7 @@ Each ADR records one decision agents must not re-decide. To change one, write a 
 | [SC-0010](SC-0010-guard-suites-and-ui.md) | `simcore_testing` carries the guards games reuse; the UI shell vendored by manifest | Accepted |
 | [SC-0011](SC-0011-versioning-and-releases.md) | SemVer with determinism as the contract; tags from a trailer in CI; the fixed corpus | Accepted |
 | [SC-0012](SC-0012-the-0-2-lift.md) | 0.2: people, hiring's and org's models and formulas, the action registry, case draw policies, exact weights and the UI additions lifted from PT; the rest cut to 0.3 | Accepted |
+| [SC-0013](SC-0013-currencies-and-translation.md) | 0.3: currencies with minor units, exact conversion, flows at the average rate, the balance sheet at the closing rate with a translation reserve | Accepted |
 
 ## Inherited (they apply here as written)
 

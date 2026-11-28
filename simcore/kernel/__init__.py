@@ -1,1 +1,1 @@
-"""The kernel: RNG, money, ledger, deterministic maths, scales, calendar, log, errors."""
+"""The kernel: RNG, money, ledger, currencies, deterministic maths, scales, calendar, log, errors."""
