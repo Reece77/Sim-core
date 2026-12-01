@@ -3,6 +3,7 @@ tests/property/test_ledger_props.py."""
 
 from __future__ import annotations
 
+from dataclasses import replace
 from fractions import Fraction
 
 import pytest
@@ -67,9 +68,17 @@ def test_accounts_belong_to_the_longest_prefix_and_entries_stay_in_one_book() ->
         apply_entries({}, [entry(("C1000", 5), ("4000", -5), book="held")], THREE)
 
 
-def test_a_chart_needs_one_default_book_and_valid_bridges() -> None:
-    with pytest.raises(BookError, match="empty prefix"):
-        Chart(books=(Book("a", "1"), Book("b", "2")))
+def test_a_chart_has_at_most_one_default_book_and_valid_bridges() -> None:
+    # 0.4: every book may have a prefix; the default is then named (or there is none), and
+    # an account no prefix claims is refused rather than falling into a default book.
+    with pytest.raises(BookError, match="unique"):
+        Chart(books=(Book("a", ""), Book("b", "")))
+    with pytest.raises(BookError, match="not a book"):
+        Chart(books=(Book("a", "1"), Book("b", "2")), default_book="c")
+    with pytest.raises(BookError, match="so it is the default"):
+        Chart(books=(Book("a", ""), Book("b", "2")), default_book="b")
+    with pytest.raises(BookError, match="at least one book"):
+        Chart(books=())
     with pytest.raises(BookError, match="unique"):
         Chart(books=(Book("a", ""), Book("a", "9")))
     with pytest.raises(BookError, match="not in book"):
@@ -77,6 +86,23 @@ def test_a_chart_needs_one_default_book_and_valid_bridges() -> None:
             books=(Book("a", ""), Book("b", "9")),
             bridges=(BookBridge("x", "a", "b", "9", "1", "2", "3"),),
         )
+
+
+def test_a_chart_without_an_empty_prefix_refuses_unclaimed_accounts() -> None:
+    named = Chart(books=(Book("clean", "C"), Book("dirty", "D")), default_book="clean")
+    assert named.has_default and named.default.code == "clean"
+    entry = LedgerEntry.transfer(turn=0, entity_id=1, memo="m", debit="C1", credit="C2", amount=5)
+    assert apply_entries({}, [entry], named) == {(1, "C1", "USD"): 5, (1, "C2", "USD"): -5}
+    stray = LedgerEntry.transfer(turn=0, entity_id=1, memo="m", debit="X1", credit="C2", amount=5)
+    with pytest.raises(BookError, match="no book for X1"):
+        apply_entries({}, [stray], named)
+    bare = Chart(books=(Book("clean", "C"), Book("dirty", "D")))
+    assert not bare.has_default
+    with pytest.raises(BookError, match="no default book"):
+        apply_entries({}, [entry], bare)
+    assert apply_entries({}, [replace(entry, book="clean")], bare)[(1, "C1", "USD")] == 5
+    # the empty-prefix chart is unchanged: it is its own default and catches every account
+    assert Chart(books=(Book("main", ""), Book("p", "9"))).book_of("X1").code == "main"
 
 
 def test_a_bridge_is_two_linked_entries_with_leakage_on_the_sending_side() -> None:

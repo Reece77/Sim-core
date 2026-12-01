@@ -4,6 +4,8 @@
 on them, then frozen at 1.0. Each is exercised by all three fixture consumers in tests.
 
 - `KpiProvider`: named month-end numbers per entity; `build_snapshot` merges providers.
+  `LedgerKpiProvider` (0.4) reads the month's closing balances as well (the ledger is not
+  part of the state), passed to `build_snapshot(..., balances=...)`.
 - `EffectType`: a named, validated and clamped change to state (event choices, case
   outcomes, LLM proposals all go through one, so nothing untrusted writes state).
 - `AreaRule`: an automated area an owner runs each month at a quality the machinery draws
@@ -20,7 +22,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 from simcore.kernel.errors import InvalidEffectError, RegistryError
-from simcore.kernel.ledger import LedgerEntry
+from simcore.kernel.ledger import LedgerBalances, LedgerEntry
 from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory
 
@@ -39,6 +41,21 @@ class KpiProvider(Protocol):
     def kpis(self, state: CoreState, entity_id: int) -> Mapping[str, KpiValue]: ...
 
 
+@runtime_checkable
+class LedgerKpiProvider(Protocol):
+    """A provider whose KPIs read the closing balances (cash, receivables, equity): the
+    month's balances after every entry, which `build_snapshot` is given by the game (0.4)."""
+
+    key: str
+
+    def ledger_kpis(
+        self, state: CoreState, entity_id: int, balances: LedgerBalances
+    ) -> Mapping[str, KpiValue]: ...
+
+
+type AnyKpiProvider = KpiProvider | LedgerKpiProvider
+
+
 @dataclass(frozen=True, slots=True)
 class EntitySnapshot:
     entity_id: int
@@ -55,15 +72,20 @@ class Snapshot:
 
 
 def build_snapshot(
-    state: CoreState, providers: Iterable[KpiProvider], entity_ids: Iterable[int]
+    state: CoreState,
+    providers: Iterable[AnyKpiProvider],
+    entity_ids: Iterable[int],
+    *,
+    balances: LedgerBalances | None = None,
 ) -> Snapshot:
-    """Every provider's KPIs for each entity; two providers naming one KPI is an error."""
+    """Every provider's KPIs for each entity; two providers naming one KPI is an error. A
+    `LedgerKpiProvider` reads `balances` (the closing balances), which must then be given."""
     ordered = sorted(providers, key=lambda p: p.key)
     rows = []
     for eid in sorted(set(entity_ids)):
         merged: dict[str, KpiValue] = {}
         for provider in ordered:
-            for name, value in provider.kpis(state, eid).items():
+            for name, value in _provider_kpis(provider, state, eid, balances).items():
                 if name in merged:
                     raise RegistryError(f"KPI {name!r} is provided twice")
                 if isinstance(value, bool):
@@ -71,6 +93,16 @@ def build_snapshot(
                 merged[name] = value
         rows.append(EntitySnapshot(eid, tuple(sorted(merged.items()))))
     return Snapshot(state.turn, tuple(rows))
+
+
+def _provider_kpis(
+    provider: AnyKpiProvider, state: CoreState, entity_id: int, balances: LedgerBalances | None
+) -> Mapping[str, KpiValue]:
+    if isinstance(provider, LedgerKpiProvider):
+        if balances is None:
+            raise RegistryError(f"KPI provider {provider.key!r} needs the closing balances")
+        return provider.ledger_kpis(state, entity_id, balances)
+    return provider.kpis(state, entity_id)
 
 
 # --- Effects ----------------------------------------------------------------------------

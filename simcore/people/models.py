@@ -13,11 +13,11 @@ True values live here and are used by the sim. What an observer knows is a separ
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Final, Literal, Self
 
 from simcore.kernel.calendar import age_at
-from simcore.kernel.hidden import HIDDEN_KEY, hidden_field
+from simcore.kernel.hidden import hidden_field
 from simcore.kernel.scale import ATTR_MAX, ATTR_MIN
 from simcore.people.config import PeopleData, RoleLike
 from simcore.people.formulas import current_ability as _ca
@@ -116,17 +116,16 @@ class Person:
     level: str  # the game's levels key
     skills: Skills
     personality: Personality
-    # SC-0008: hidden true values are marked for views and prompt facts:
-    # `hidden_field(default=...)`, or `field(metadata={HIDDEN_KEY: True})` for a field with no
-    # default (mypy reads only `field()` as leaving a field without one).
-    hidden: HiddenTraits = field(metadata={HIDDEN_KEY: True})
-    potential_ability: float = field(metadata={HIDDEN_KEY: True})  # hidden, 10-200, never changes
+    # SC-0008: hidden true values are marked with `hidden_field()` for views and prompt facts
+    # (0.4: mypy reads it as a field specifier, with or without a default).
+    hidden: HiddenTraits = hidden_field()
+    potential_ability: float = hidden_field()  # hidden, 10-200, never changes
     familiarity: Familiarity
     familiarity_peak: Familiarity  # highest reached: decay stops below it
     interests: tuple[str, ...]
     work_style: str
     # true behavior tags (hidden until revealed per observer)
-    tags: tuple[str, ...] = field(metadata={HIDDEN_KEY: True})
+    tags: tuple[str, ...] = hidden_field()
     tier: str | None  # a drawn background tier, for roles that draw one
     admissions: tuple[str, ...]  # the game's admission keys, sorted
     city: str

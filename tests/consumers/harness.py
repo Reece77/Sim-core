@@ -14,7 +14,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from simcore.interfaces import EffectRegistry, KpiProvider
+from simcore.interfaces import AnyKpiProvider, EffectRegistry
 from simcore.kernel.ledger import Chart, LedgerBalances, apply_entries
 from simcore.kernel.rng import RngFactory, StreamTable
 from simcore.state import (
@@ -39,7 +39,7 @@ class Consumer:
     chart: Chart
     specs: Sequence[SubStateSpec]
     phases: Sequence[Registration]  # (slot, name, fn, after, before)
-    kpis: Sequence[KpiProvider]
+    kpis: Sequence[AnyKpiProvider]
     effects: EffectRegistry
     entity_ids: tuple[int, ...]
     setup: Callable[[CoreState, RngFactory], tuple[CoreState, LedgerBalances]]

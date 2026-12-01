@@ -42,6 +42,10 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
 
+[tool.ruff.lint.flake8-bugbear]
+# `hidden_field()` is a field specifier (dataclasses.field with a marker), not a shared default.
+extend-immutable-calls = ["simcore.kernel.hidden.hidden_field"]
+
 [tool.ruff.lint.per-file-ignores]
 "simcore/kernel/dmath.py" = ["E501"]
 # A frozen dataclass default (a Body) is immutable, so a shared default is safe.

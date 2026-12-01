@@ -120,19 +120,35 @@ class LedgerEntry:
 
 @dataclass(frozen=True, slots=True)
 class Chart:
-    """One game's books and bridges."""
+    """One game's books and bridges.
+
+    The default book (the one an entry naming book `""` posts to) is the book with the empty
+    prefix, which then catches every account no other prefix claims. 0.4: a chart may instead
+    give every book a prefix and name its default with `default_book`, or name none; then an
+    account no prefix claims is refused (a mistyped account cannot fall silently into a book),
+    and without `default_book` every entry must name its book."""
 
     books: tuple[Book, ...]
     bridges: tuple[BookBridge, ...] = ()
+    default_book: str | None = None  # 0.4: the default's code, when no book has prefix ""
     _by_prefix: tuple[tuple[str, Book], ...] = field(default=(), repr=False, compare=False)
 
     def __post_init__(self) -> None:
         codes = [b.code for b in self.books]
         prefixes = [b.prefix for b in self.books]
+        if not self.books:
+            raise BookError("a chart needs at least one book")
         if len(set(codes)) != len(codes) or len(set(prefixes)) != len(prefixes):
             raise BookError("book codes and prefixes must be unique")
-        if prefixes.count("") != 1:
-            raise BookError("exactly one book must have the empty prefix (the default)")
+        empty = [b.code for b in self.books if b.prefix == ""]
+        if self.default_book is not None:
+            if self.default_book not in codes:
+                raise BookError(f"default book {self.default_book!r} is not a book")
+            if empty and empty[0] != self.default_book:
+                raise BookError(
+                    f"book {empty[0]} has the empty prefix, so it is the default, "
+                    f"not {self.default_book}"
+                )
         ordered = tuple(sorted(((b.prefix, b) for b in self.books), key=lambda pb: -len(pb[0])))
         object.__setattr__(self, "_by_prefix", ordered)
         for bridge in self.bridges:
@@ -151,8 +167,15 @@ class Chart:
                     raise BookError(f"bridge {bridge.code}: {account} is not in book {book}")
 
     @property
+    def has_default(self) -> bool:
+        return self.default_book is not None or any(b.prefix == "" for b in self.books)
+
+    @property
     def default(self) -> Book:
-        return next(b for b in self.books if b.prefix == "")
+        for b in self.books:
+            if b.prefix == "" or b.code == self.default_book:
+                return b
+        raise BookError("this chart has no default book: an entry must name its book")
 
     def book(self, code: str) -> Book:
         if code == "":
@@ -166,7 +189,7 @@ class Chart:
         for prefix, book in self._by_prefix:
             if account.startswith(prefix):
                 return book
-        raise BookError(f"no book for {account}")  # unreachable: the default matches all
+        raise BookError(f"no book for {account}: no book's prefix matches it")
 
     def bridge(self, code: str) -> BookBridge:
         for b in self.bridges:

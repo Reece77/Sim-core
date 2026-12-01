@@ -1,6 +1,6 @@
-/** Save file name from a company name: "Garage Test" -> "garage-test". */
-export function toSaveSlug(companyName: string): string {
-  return companyName
+/** Save file name from the player's entity name: "Garage Test" -> "garage-test". */
+export function toSaveSlug(name: string): string {
+  return name
     .toLowerCase()
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '') // drop accents left by NFKD
