@@ -108,3 +108,47 @@ class InvalidActionError(SimError):
     """An immediate action breaks a rule (TST ADR-0014)."""
 
     code = "invalid_action"
+
+
+# --- Org, seats, authority and pitches (0.4: lifted from PT with the same codes) -----------
+
+
+class OrgRuleError(SimError):
+    """An org rule forbids the action (unit kinds, leaders, plans)."""
+
+    code = "org_rule"
+
+
+class OrgActionError(SimError):
+    """An org action's fields are invalid."""
+
+    code = "invalid_org_action"
+
+
+class UnknownUnitError(NotFoundError):
+    code = "unknown_unit"
+
+
+class UnknownPlanError(NotFoundError):
+    code = "unknown_plan"
+
+
+class SeatRuleError(SimError):
+    """A seat rule forbids the action (stage, eligibility, one seat each, guardrails)."""
+
+    code = "seat_rule"
+
+
+class UnknownSeatError(NotFoundError):
+    code = "unknown_seat"
+
+
+class UnknownPitchError(NotFoundError):
+    code = "unknown_pitch"
+
+
+class OneOffError(SimError):
+    """The game's one-off decisions are always the player's, never within a seat's
+    authority (TST 24.1)."""
+
+    code = "one_off"
