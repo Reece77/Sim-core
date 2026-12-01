@@ -2,6 +2,22 @@
 
 Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011).
 
+## [0.4.1] - 2026-12-01 (SC-0018's downstream gate on all three consumers)
+
+A patch: **no library code changes** and no consumer's results move. The release gate now runs every consumer, each at a pinned `main` commit recorded in `.github/workflows/check.yml`, with the candidate installed in place of its sim-core pin. Only results gate the release; each consumer's no-copy adoption guard is deselected, as SC-0018 decision 2 rules, and enforced in the consumer at its own pin.
+
+### Changed
+
+- CI `downstream` is three parallel jobs, each required by `release`:
+  - `downstream (Partner Track)`: unchanged (PT `main` `3a12483`, after PT-M19): golden snapshots, the nine state-cache runs, `test_core_adoption.py` less `test_no_lifted_module_has_a_copy_in_ptk`, and `test_core_cases.py`.
+  - `downstream (Tech Startup Tycoon)` (new; TST `main` `6c80f56`, after M56): golden snapshots, M30's nine 360-month state-cache runs (`tests/balance/test_m30_state_cache.py`), the stream corpus (`test_m56_streams.py`) and M56's core tests (`test_m56_kernel.py`, `test_m56_phases.py`, `test_m56_substates.py`), deselecting TST's two no-copy checks (`test_no_module_carries_a_copy_of_a_kernel_function`, `test_the_thin_module_holds_only_what_sim_core_lacks`). About 28 minutes on four cores; limit 60.
+  - `downstream (Plaza)` (new; Plaza `main` `06a8f65`, after PL-M1a): golden snapshots, the state cache and the stream tests, run twice in separate processes as Plaza's own determinism job does. Plaza at PL-M1a has no no-copy guard, so nothing is deselected. Limit 30 minutes.
+- `simcore._lifted.LIFTED` gains `("0.4.1", ())`: this release lifts nothing.
+
+### Not in this release
+
+TST M56's requests (Reece77/Sim-core#2: `money.times_over` and `ceil_div`, `Migrator`'s `SaveTooNewError`, an allow-list for the purity scanner, the money guard brought up to TST's M57r-A guard) add or change interfaces, which SC-0011 makes a minor release while 0.x, though none would move a result. Reece ruled (2026-12-01) that they wait for 0.5.0; the issue stays open.
+
 ## [0.4.0] - 2026-12-01 (SC-2c; SC-0014 to SC-0018)
 
 The lifts SC-0012 cut from 0.2, from Partner Track at `main` `3a12483` (after PT-M19), and the issues the games reported. A minor release: interfaces are added and three widen backwards-compatibly. **No consumer's results move:** nothing in 0.1-0.3 changes behaviour, no stream is added, every fixture consumer's golden files and `tests/determinism/` are unchanged, and Partner Track's golden snapshots and `state_hashes.json` are unchanged on 0.4, both as PT stands and with every lift below adopted together in a local PT tree (docs/adoption.md, 0.4).
