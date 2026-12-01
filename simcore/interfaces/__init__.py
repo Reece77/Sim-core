@@ -19,7 +19,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
 
 from simcore.kernel.errors import InvalidEffectError, RegistryError
 from simcore.kernel.ledger import LedgerBalances, LedgerEntry
@@ -27,7 +27,7 @@ from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory
 
 if TYPE_CHECKING:
-    from simcore.state import CoreState
+    from simcore.state import CoreState, StateRoot
 
 type KpiValue = int | float | None
 
@@ -36,9 +36,12 @@ type KpiValue = int | float | None
 
 @runtime_checkable
 class KpiProvider(Protocol):
+    """0.4: `state` is the game's state root, a `CoreState` or the game's own `RootState`
+    (SC-0016), so an implementation may type it as its own root."""
+
     key: str
 
-    def kpis(self, state: CoreState, entity_id: int) -> Mapping[str, KpiValue]: ...
+    def kpis(self, state: Any, entity_id: int) -> Mapping[str, KpiValue]: ...
 
 
 @runtime_checkable
@@ -49,7 +52,7 @@ class LedgerKpiProvider(Protocol):
     key: str
 
     def ledger_kpis(
-        self, state: CoreState, entity_id: int, balances: LedgerBalances
+        self, state: Any, entity_id: int, balances: LedgerBalances
     ) -> Mapping[str, KpiValue]: ...
 
 
@@ -72,7 +75,7 @@ class Snapshot:
 
 
 def build_snapshot(
-    state: CoreState,
+    state: StateRoot,
     providers: Iterable[AnyKpiProvider],
     entity_ids: Iterable[int],
     *,
@@ -96,7 +99,7 @@ def build_snapshot(
 
 
 def _provider_kpis(
-    provider: AnyKpiProvider, state: CoreState, entity_id: int, balances: LedgerBalances | None
+    provider: AnyKpiProvider, state: StateRoot, entity_id: int, balances: LedgerBalances | None
 ) -> Mapping[str, KpiValue]:
     if isinstance(provider, LedgerKpiProvider):
         if balances is None:
