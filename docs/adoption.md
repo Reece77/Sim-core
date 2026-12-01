@@ -76,3 +76,17 @@ What 0.2 adds, what each game changes to take it, and what is cut to 0.3. No con
 | `automation/`, `founder/`, `family/` | The plan's cut line |
 | PT's risk cases on `Case`, its votes on `Body` | Their records carry more than `Case`/`Motion` and are in PT's digest; claimants' drops and offers are monthly events the machinery does not run. The draw policy (`UniformSlots`, shown to reproduce PT's stage and outcome draws) and exact weights are in 0.2 |
 | PT-M19a's cuts 3-5 (`GameState` as a `CoreState`, `LogItem.entity_id`, the inbox's render half) | The first changes the root's digest structure; the others were not attempted. Cuts 1-2 go to PT-M19 (its brief) |
+
+## 0.3 (PT-M19; SC-0013)
+
+What 0.3 adds and what each game changes to take it. No consumer's results move.
+
+### Partner Track (PT-M19)
+
+1. **Pin `v0.3.0`.** Take sim-core's `LedgerEntry` and `LedgerLine` (PT-M19a's cut 1): `firm_id` becomes `entity_id`; the practice and office become `dims` (`("office_id", n)`, `("practice", key)`); PT's firm entries stay in the default book, checked against PT's `Chart`.
+2. **Balances keyed by currency** (PT-M19a's cut 2): `(firm, account, currency)`. The `ledger_line` table gains a `currency` column (a migration); a US-only firm's balances are all `USD`, unchanged in value.
+3. **Offices' books in their own currency:** PT's jurisdictions name a currency; `simcore.kernel.currency` converts an office's lines at the month's average rate and consolidates the firm to US dollars each month with a translation reserve (ADR PT-0021). The golden snapshots and state cache are re-recorded once, with the reason in PT's CHANGELOG.
+
+### Plaza and Tech Startup Tycoon
+
+- Nothing changes. A single-currency game need not import `simcore.kernel.currency`.

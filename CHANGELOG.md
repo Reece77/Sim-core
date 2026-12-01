@@ -2,6 +2,15 @@
 
 Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011).
 
+## [0.3.0] - 2026-11-28 (PT-M19; SC-0013)
+
+Currencies and the monthly translation of foreign books. A minor release: an interface is added. **No consumer's results move:** nothing in 0.2 changes, no stream is added, and every fixture consumer's golden files and `tests/determinism/` are unchanged. Partner Track's own results move in PT-M19 for its own reasons (its entry type, balances keyed by currency, offices' books in their own currencies), recorded in its CHANGELOG.
+
+### Added
+
+- `simcore.kernel.currency`: `Currency` (ISO code and minor units) and `CurrencyTable` (with the reporting currency); `to_reporting`, `from_reporting` and `convert`, exact through rational rates and rounded half to even once; `translate_flows` (a period's movements on chosen accounts at the period's average rate); `TranslationHistory` and `roll_history` (each entity's, book's and foreign currency's net assets at historical rates); `consolidate` (the reporting currency's balances, foreign net assets at the closing rate, the rest at history, and the translation reserve, every book summing to zero).
+- Tests: examples, every fixture consumer's chart consolidating a foreign currency, and a Hypothesis property that consolidation reconciles (each book sums to zero, the reserve is the net assets at closing less their history, the reporting currency's balances are unchanged).
+
 ## [0.2.0] - 2026-11-28 (SC-2b, PT-M19b)
 
 The lift from Partner Track (SC-0012). A minor release: interfaces are added and two change (`CaseKind` gains `draws`; `Member.weight` widens to exact rationals). **No consumer's results move:** 0.1's draws are the default draw policy, every fixture consumer's golden files and `tests/determinism/` are unchanged, and Partner Track's golden snapshots and `state_hashes.json` are unchanged on 0.2 (its digest encodes each lifted class under its recorded name, Reece's decision of 2026-11-28).
