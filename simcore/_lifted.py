@@ -64,6 +64,7 @@ LIFTED: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
             "simcore.org.seats",
         ),
     ),
+    ("0.4.1", ()),  # the three-consumer downstream job: no code lifted
 )
 
 

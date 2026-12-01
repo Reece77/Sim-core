@@ -16,9 +16,12 @@ permissions:
   contents: read
 
 env:
-  # Plan guard 12 (SC-0010 4, SC-0011 2): the consumer whose golden snapshots and state cache
-  # run against this candidate, at a fixed commit (Reece77/LawGame is public: no token).
-  PT_REF: 3a12483ddd3c1fbf425e7e1b7671b302e851edf3  # PT main after PT-M19 (PR #41); sim-core 0.4 is proven against it
+  # Plan guard 12 (SC-0010 4, SC-0011 2, SC-0018): each consumer's golden snapshots, state cache
+  # and determinism tests run against this candidate in place of its pin, at a fixed main commit.
+  # All three repositories are public: no token. Move a ref only by a release that says so.
+  PT_REF: 3a12483ddd3c1fbf425e7e1b7671b302e851edf3  # Reece77/LawGame main after PT-M19 (PR #41)
+  TST_REF: 6c80f56731d24f676002ffa4312578e972e27523  # Reece77/Tech_Executive_Tycoon main after M56 (PR #124)
+  PLAZA_REF: 06a8f65db08537b77bd636bd0b7b057e60b45c6e  # Reece77/Plaza main after PL-M1a (PR #4)
 
 jobs:
   check:
@@ -49,7 +52,10 @@ jobs:
       - run: uv sync --locked
       - run: make golden-twice
 
-  downstream:
+  # One job per consumer, in parallel. Each installs the consumer's locked environment, then
+  # this candidate over its sim-core pin, and runs only result tests (SC-0018 decision 1).
+  downstream-pt:
+    name: downstream (Partner Track)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -81,8 +87,78 @@ jobs:
           tests/balance/test_state_cache.py tests/unit/test_core_adoption.py tests/unit/test_core_cases.py
           --deselect tests/unit/test_core_adoption.py::test_no_lifted_module_has_a_copy_in_ptk
 
+  downstream-tst:
+    name: downstream (Tech Startup Tycoon)
+    runs-on: ubuntu-latest
+    # About 28 minutes of tests on four cores (golden 9, M30's nine 360-month runs 19).
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: sim-core
+      - uses: actions/checkout@v4
+        with:
+          repository: Reece77/Tech_Executive_Tycoon
+          ref: ${{ env.TST_REF }}
+          path: tst
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Tech Startup Tycoon's environment, with this candidate in place of its pin
+        working-directory: tst/backend
+        run: |
+          uv sync --locked
+          uv pip install --reinstall "../../sim-core[db,llm]"
+      - name: TST's golden snapshots, M30's state cache (all nine runs) and core tests on the candidate
+        working-directory: tst/backend
+        # The M30 runs carry TST's `nightly` marker; naming the file runs them (no -m filter).
+        # Adoption guards: TST's no-copy checks (a kernel function's body copied under tst/, and
+        # money_ext holding only what sim-core lacks) are enforced in TST at its own pin, not by a
+        # release that adds kernel code (SC-0018 decision 2).
+        run: >-
+          uv run --no-sync pytest -q -n auto -p no:cacheprovider tests/golden
+          tests/balance/test_m30_state_cache.py tests/unit/test_m56_streams.py
+          tests/unit/test_m56_kernel.py tests/unit/test_m56_phases.py tests/unit/test_m56_substates.py
+          --deselect tests/unit/test_m56_kernel.py::test_no_module_carries_a_copy_of_a_kernel_function
+          --deselect tests/unit/test_m56_kernel.py::test_the_thin_module_holds_only_what_sim_core_lacks
+
+  downstream-plaza:
+    name: downstream (Plaza)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: sim-core
+      - uses: actions/checkout@v4
+        with:
+          repository: Reece77/Plaza
+          ref: ${{ env.PLAZA_REF }}
+          path: plaza
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Plaza's environment, with this candidate in place of its pin
+        working-directory: plaza/backend
+        run: |
+          uv sync --locked
+          uv pip install --reinstall "../../sim-core[db,llm]"
+      - name: Plaza's golden snapshots, state cache and streams on the candidate, in two processes
+        working-directory: plaza/backend
+        # Plaza's determinism job (make golden-twice) is two separate processes; the same here.
+        # Plaza at PL-M1a has no no-copy adoption guard, so nothing is deselected.
+        run: |
+          uv run --no-sync pytest -q -p no:cacheprovider tests/golden tests/unit/test_state_cache.py tests/unit/test_streams.py
+          uv run --no-sync pytest -q -p no:cacheprovider tests/golden tests/unit/test_state_cache.py tests/unit/test_streams.py
+
   release:
-    needs: [check, determinism, downstream]
+    needs: [check, determinism, downstream-pt, downstream-tst, downstream-plaza]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5

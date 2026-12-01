@@ -91,6 +91,14 @@ What 0.3 adds and what each game changes to take it. No consumer's results move.
 
 - Nothing changes. A single-currency game need not import `simcore.kernel.currency`.
 
+## 0.4.1 (the three-consumer downstream gate)
+
+No game needs to change anything: 0.4.1 changes no library code, so its results equal 0.4.0's. Taking it is optional (pin `v0.4.1` where a game would pin `v0.4.0`).
+
+- **Every game:** sim-core's CI now runs your golden snapshots, state cache and determinism tests at a fixed `main` commit against each candidate (PT `3a12483`, TST `6c80f56`, Plaza `06a8f65`). Your no-copy adoption guard is not run there (SC-0018); keep enforcing it at your own pin. A sim-core release that would move one of your results fails its own CI before it is tagged.
+- **Tech Startup Tycoon:** on 0.4.0 and 0.4.1, as `main` stands at `6c80f56` (pinning v0.3.0), golden snapshots, M30's nine 360-month runs, the stream corpus and M56's core tests pass unchanged. `money_ext` stays until 0.5.0 ships Sim-core#2.
+- **Plaza:** on 0.4.1, as `main` stands at `06a8f65` (pinning v0.3.0), golden snapshots, the state cache and the stream tests pass unchanged.
+
 ## 0.4 (SC-2c; SC-0014 to SC-0018)
 
 What 0.4 adds and what each game changes to take it. No consumer's results move: PT's golden snapshots and `state_hashes.json` pass unchanged on 0.4 as PT stands, and with all four moves below applied together in a local PT tree (PT `main` `3a12483`; golden, nine state-cache runs, unit, property and integration suites).
