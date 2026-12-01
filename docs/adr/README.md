@@ -23,6 +23,7 @@ Each ADR records one decision agents must not re-decide. To change one, write a 
 | [SC-0015](SC-0015-recruiting-context.md) | 0.4: hiring's phases and actions behind a recruiting-context provider (pay, morale, search, intake, books) | Accepted |
 | [SC-0016](SC-0016-state-roots-log-and-inbox.md) | 0.4: a game's own root as its state root; the log item and the inbox's render half (PT-M19a's cuts 3-5) | Accepted |
 | [SC-0017](SC-0017-org-seats-authority-pitches.md) | 0.4: org's phases and actions; seats as data, authority as registered acts, pitches and reports | Accepted |
+| [SC-0018](SC-0018-release-gates-on-results.md) | A release gates on consumers' results, not their adoption; no-copy guards run in each consumer at its pin, against `simcore._lifted` (amends SC-0010 4) | Accepted |
 
 ## Inherited (they apply here as written)
 

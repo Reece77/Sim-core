@@ -2,7 +2,7 @@
 
 Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011).
 
-## [0.4.0] - 2026-12-01 (SC-2c; SC-0014 to SC-0017)
+## [0.4.0] - 2026-12-01 (SC-2c; SC-0014 to SC-0018)
 
 The lifts SC-0012 cut from 0.2, from Partner Track at `main` `3a12483` (after PT-M19), and the issues the games reported. A minor release: interfaces are added and three widen backwards-compatibly. **No consumer's results move:** nothing in 0.1-0.3 changes behaviour, no stream is added, every fixture consumer's golden files and `tests/determinism/` are unchanged, and Partner Track's golden snapshots and `state_hashes.json` are unchanged on 0.4, both as PT stands and with every lift below adopted together in a local PT tree (docs/adoption.md, 0.4).
 
@@ -16,6 +16,7 @@ The lifts SC-0012 cut from 0.2, from Partner Track at `main` `3a12483` (after PT
 - `simcore.interfaces.LedgerKpiProvider`: KPIs that read the closing balances; `advance_turn` passes them (Plaza's PL-M0 report).
 - `Chart.default_book` and `Chart.has_default`: a chart may give every book a prefix and name its default, or have none; an account no prefix claims is then refused (Plaza's PL-M0 report).
 - `simcore.kernel.hidden.HIDDEN_METADATA`.
+- `simcore._lifted` (SC-0018): the modules each release lifted (`LIFTED`, `lifted_in`, `lifted_through`), for consumers' no-copy guards at their pinned version.
 - Tests: each new extension point exercised by all three fixture consumers (events in each game's words, hiring a year on each consumer's own state and context, seats, authority and pitches, ledger KPIs, named default books, each consumer replayed on its own `RootState`); seeded draw-order tests for the director, authority and hiring; Hypothesis properties for the new invariants; a mypy run proving `hidden_field()` is a field specifier.
 
 ### Changed
@@ -26,6 +27,7 @@ The lifts SC-0012 cut from 0.2, from Partner Track at `main` `3a12483` (after PT
 - `simcore_db.inbox.render` takes any `TemplateText`.
 - `ui/lib/slug.ts`: `toSaveSlug(name)` (was `companyName`); manifest updated.
 - `docs/adoption.md`: sim-core is public, so no token or secret is needed; PT keeps its January 2005 calendar default in `ptk/sim/dates.py`.
+- CI `downstream` (SC-0018, Reece 2026-12-01): runs PT `main` `3a12483` (was PT-M19's branch commit) and deselects PT's no-copy adoption guard, which a release lifting new code fails by construction (61 clashes on 0.4, all code PT still holds); PT enforces it at its own pin (PT-M19c). Golden snapshots, the nine state-cache runs, `test_core_adoption.py`'s other tests and `test_core_cases.py` still gate the release.
 
 ### Cut to 0.5
 
