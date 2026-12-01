@@ -18,7 +18,7 @@ permissions:
 env:
   # Plan guard 12 (SC-0010 4, SC-0011 2): the consumer whose golden snapshots and state cache
   # run against this candidate, at a fixed commit (Reece77/LawGame is public: no token).
-  PT_REF: b2561771fb1197b7765299bd2095188ba367551a  # PT-M19's branch: currencies in the books, snapshots re-recorded
+  PT_REF: 3a12483ddd3c1fbf425e7e1b7671b302e851edf3  # PT main after PT-M19 (PR #41); sim-core 0.4 is proven against it
 
 jobs:
   check:
