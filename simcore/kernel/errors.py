@@ -175,3 +175,36 @@ class CriticalEventOpenError(SimError):
     def __init__(self, message: str, event_id: int) -> None:
         super().__init__(message)
         self.event_id = event_id
+
+
+# --- Hiring's actions (0.4: lifted from PT with the same codes) ------------------------------
+
+
+class InsufficientEnergyError(SimError):
+    code = "insufficient_energy"
+
+
+class InterviewRequiredError(SimError):
+    """An offer needs an interview first (TST ADR-0016)."""
+
+    code = "interview_required"
+
+
+class OfferExistsError(SimError):
+    code = "offer_exists"
+
+
+class UnknownPersonError(NotFoundError):
+    code = "unknown_person"
+
+
+class UnknownSearchError(NotFoundError):
+    code = "unknown_search"
+
+
+class UnknownCandidateError(NotFoundError):
+    code = "unknown_candidate"
+
+
+class UnknownOfferError(NotFoundError):
+    code = "unknown_offer"

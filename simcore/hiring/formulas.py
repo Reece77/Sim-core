@@ -10,11 +10,13 @@ balance sections are read through the Protocols below, which a game's own models
 from __future__ import annotations
 
 from collections.abc import Sequence
+from fractions import Fraction
 from typing import Literal, Protocol
 
+from simcore.hiring.models import PayPolicy
 from simcore.kernel import dmath
 from simcore.kernel.calendar import MONTHS_PER_YEAR
-from simcore.kernel.money import BP_DENOMINATOR, Cents, round_half_even
+from simcore.kernel.money import BP_DENOMINATOR, Cents, pct_of, round_half_even, times
 from simcore.kernel.scale import ATTR_MAX, ATTR_NEUTRAL, clamp_morale
 
 type HintBand = Literal["likely", "uncertain", "unlikely"]
@@ -158,6 +160,19 @@ def hint_band(score: float, hiring: HiringTerms) -> HintBand:
 def monthly_salary_cents(annual_salary_cents: Cents) -> Cents:
     """round(salary / 12), half to even, exact integer arithmetic."""
     return round_half_even(annual_salary_cents, MONTHS_PER_YEAR)
+
+
+def policy_pay_cents(market_cents: Cents, policy: PayPolicy) -> Cents:
+    """The market amount times the entity's pay policy (match, lag or lead; PT `pay.py`)."""
+    return pct_of(market_cents, policy.pct_bp)
+
+
+def prorated(amount: Cents, months: int, months_in_year: int) -> Cents:
+    """amount x months / months_in_year, rounded half to even (a part-year's bonus; PT
+    `pay.py`)."""
+    if months >= months_in_year:
+        return amount
+    return times(amount, Fraction(max(months, 0), months_in_year))  # exact, one rounding
 
 
 # --- Section 9: morale ----------------------------------------------------------------------
