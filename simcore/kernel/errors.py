@@ -152,3 +152,26 @@ class OneOffError(SimError):
     authority (TST 24.1)."""
 
     code = "one_off"
+
+
+# --- Events (0.4: lifted from PT with the same codes) ---------------------------------------
+
+
+class UnknownEventError(NotFoundError):
+    code = "unknown_event"
+
+
+class EventActionError(SimError):
+    """An event cannot be answered that way (already answered, no such choice)."""
+
+    code = "invalid_event_action"
+
+
+class CriticalEventOpenError(SimError):
+    """Continue is refused while a critical event waits for the player."""
+
+    code = "critical_event_open"
+
+    def __init__(self, message: str, event_id: int) -> None:
+        super().__init__(message)
+        self.event_id = event_id
