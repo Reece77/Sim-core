@@ -19,6 +19,10 @@ Each ADR records one decision agents must not re-decide. To change one, write a 
 | [SC-0011](SC-0011-versioning-and-releases.md) | SemVer with determinism as the contract; tags from a trailer in CI; the fixed corpus | Accepted |
 | [SC-0012](SC-0012-the-0-2-lift.md) | 0.2: people, hiring's and org's models and formulas, the action registry, case draw policies, exact weights and the UI additions lifted from PT; the rest cut to 0.3 | Accepted |
 | [SC-0013](SC-0013-currencies-and-translation.md) | 0.3: currencies with minor units, exact conversion, flows at the average rate, the balance sheet at the closing rate with a translation reserve | Accepted |
+| [SC-0014](SC-0014-events-subjects-and-targets.md) | 0.4: the events framework; fixed subject slots (entity, people, unit, party, project, area); targets in the game's words; registered vocabulary, handlers and content validators | Accepted |
+| [SC-0015](SC-0015-recruiting-context.md) | 0.4: hiring's phases and actions behind a recruiting-context provider (pay, morale, search, intake, books) | Accepted |
+| [SC-0016](SC-0016-state-roots-log-and-inbox.md) | 0.4: a game's own root as its state root; the log item and the inbox's render half (PT-M19a's cuts 3-5) | Accepted |
+| [SC-0017](SC-0017-org-seats-authority-pitches.md) | 0.4: org's phases and actions; seats as data, authority as registered acts, pitches and reports | Accepted |
 
 ## Inherited (they apply here as written)
 
