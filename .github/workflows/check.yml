@@ -18,7 +18,7 @@ permissions:
 env:
   # Plan guard 12 (SC-0010 4, SC-0011 2): the consumer whose golden snapshots and state cache
   # run against this candidate, at a fixed commit (Reece77/LawGame is public: no token).
-  PT_REF: b2561771fb1197b7765299bd2095188ba367551a  # PT-M19's branch: currencies in the books, snapshots re-recorded
+  PT_REF: 3a12483ddd3c1fbf425e7e1b7671b302e851edf3  # PT main after PT-M19 (PR #41); sim-core 0.4 is proven against it
 
 jobs:
   check:
@@ -74,7 +74,12 @@ jobs:
           uv pip install --reinstall "../../sim-core[db,llm]"
       - name: Partner Track's golden snapshots and state cache (all nine runs) on the candidate
         working-directory: pt/backend
-        run: uv run --no-sync pytest -q -n auto -p no:cacheprovider tests/golden tests/balance/test_state_cache.py tests/unit/test_core_adoption.py tests/unit/test_core_cases.py
+        # Adoption guard: enforced in PT at its own pin (PT-M19c), not by a release that lifts new
+        # code (SC-0018: a release gates on consumers' results, not on their adoption).
+        run: >-
+          uv run --no-sync pytest -q -n auto -p no:cacheprovider tests/golden
+          tests/balance/test_state_cache.py tests/unit/test_core_adoption.py tests/unit/test_core_cases.py
+          --deselect tests/unit/test_core_adoption.py::test_no_lifted_module_has_a_copy_in_ptk
 
   release:
     needs: [check, determinism, downstream]

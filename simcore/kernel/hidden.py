@@ -18,7 +18,8 @@ from __future__ import annotations
 import dataclasses
 import typing
 from collections.abc import Callable, Mapping
-from typing import Any, Final, TypeVar
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Any, Final, TypeVar
 
 from simcore.kernel.errors import HiddenValueError
 
@@ -27,11 +28,23 @@ _VIEWS: dict[type, type] = {}  # view type -> source type
 T = TypeVar("T")
 
 
-def hidden_field(**kwargs: Any) -> Any:
-    """A dataclass field holding a hidden true value."""
-    metadata = dict(kwargs.pop("metadata", {}) or {})
-    metadata[HIDDEN_KEY] = True
-    return dataclasses.field(metadata=metadata, **kwargs)
+if TYPE_CHECKING:
+    # 0.4: type checkers see `hidden_field` as `dataclasses.field` itself, so mypy's dataclass
+    # plugin treats it as a field specifier: `a: float = hidden_field()` is a field without a
+    # default (a later required field is no error), and `hidden_field(default=x)` one with.
+    # At run time it is the function below, which adds the marker (PT-0019's core issue 1).
+    from dataclasses import field as hidden_field
+else:
+
+    def hidden_field(**kwargs: Any) -> Any:
+        """A dataclass field holding a hidden true value (the `dataclasses.field` arguments,
+        keyword only; `metadata` is merged with the hidden marker)."""
+        metadata = dict(kwargs.pop("metadata", {}) or {})
+        metadata[HIDDEN_KEY] = True
+        return dataclasses.field(metadata=metadata, **kwargs)
+
+
+HIDDEN_METADATA: Final[Mapping[str, object]] = MappingProxyType({HIDDEN_KEY: True})
 
 
 def hidden_names(cls: type) -> frozenset[str]:
@@ -99,3 +112,15 @@ def check_public(value: object, *, where: str = "value") -> None:
     elif isinstance(value, list | tuple | set | frozenset):
         for i, item in enumerate(value):
             check_public(item, where=f"{where}[{i}]")
+
+
+__all__ = [
+    "HIDDEN_KEY",
+    "HIDDEN_METADATA",
+    "check_public",
+    "hidden_field",
+    "hidden_names",
+    "registered_views",
+    "view",
+    "view_problems",
+]

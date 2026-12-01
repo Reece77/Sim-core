@@ -20,7 +20,7 @@ from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 from typing import Final
 
-from simcore.interfaces import KpiProvider, Snapshot, build_snapshot
+from simcore.interfaces import AnyKpiProvider, Snapshot, build_snapshot
 from simcore.kernel.errors import PhaseOrderError
 from simcore.kernel.ledger import SINGLE_BOOK, Chart, LedgerBalances, LedgerEntry, apply_entries
 from simcore.kernel.log import LogItem
@@ -205,12 +205,12 @@ def advance_turn(
     data: object = None,
     chart: Chart = SINGLE_BOOK,
     balances: LedgerBalances | None = None,
-    kpis: Iterable[KpiProvider] = (),
+    kpis: Iterable[AnyKpiProvider] = (),
     entity_ids: Iterable[int] = (),
 ) -> TurnResult:
     """Run one turn: every registered phase in the frozen order, then the snapshot from the
-    KPI providers (unless a phase already set one), then the turn counter moves on. Pure: the
-    same inputs give the same result."""
+    KPI providers (unless a phase already set one; a `LedgerKpiProvider` reads the closing
+    balances), then the turn counter moves on. Pure: the same inputs give the same result."""
     opening = MappingProxyType(dict(balances or {}))
     ctx = TurnContext(
         state=state,
@@ -228,7 +228,7 @@ def advance_turn(
     snapshot = ctx.snapshot
     providers = tuple(kpis)
     if snapshot is None and providers:
-        snapshot = build_snapshot(ctx.state, providers, tuple(entity_ids))
+        snapshot = build_snapshot(ctx.state, providers, tuple(entity_ids), balances=ctx.balances)
     return TurnResult(
         new_state=ctx.state.with_turn(ctx.state.turn + 1),
         ledger_entries=ctx.entries,

@@ -4,7 +4,7 @@ What each game changes to run on a release. Measured against TST `main` `3da2f5b
 
 ## Both games
 
-1. **Depend on a tag.** `simcore[db,llm] @ git+https://github.com/Reece77/sim-core@v0.1.0` in `backend/pyproject.toml`, locked in `uv.lock`. CI and cloud sessions need read access to this private repository: a fine-grained read-only token as an Actions secret (plan decision 3), used by `uv sync` through a git credential. Add a test that fails on a non-tag pin.
+1. **Depend on a tag.** `simcore[db,llm] @ git+https://github.com/Reece77/sim-core@vX.Y.Z` in `backend/pyproject.toml`, locked in `uv.lock`. sim-core is a **public** repository, so `uv sync` fetches it with no credential: no token, Actions secret or git credential is needed in CI or in cloud sessions (corrected in 0.4; plan decision 3's token was for a private repository). The GitHub name is `Sim-core`; either spelling resolves. Add a test that fails on a non-tag pin.
 2. **Streams.** Drop the core rows from `STREAM_IDS` and build the table at start-up with `StreamTable.build(own_rows, aliases=...)`; construct `RngFactory(seed, TABLE)`. Recorded in `tests/determinism/game_streams.json`: TST's 54 own rows (with `aliases={"board": "governance"}` and `legacy_reserved=True`) and PT's 59 (with `aliases={"partnership": "governance"}`) register cleanly and draw exactly as today. Neither table needs a renumbering. TST and PT draw the same for `retire` 12, which PT does not use yet.
 3. **Money and deterministic maths:** import `simcore.kernel.money` and `simcore.kernel.dmath` instead of the games' copies (byte-identical apart from the errors import). Delete the copies (a "no shadow copies" test, plan guard 15).
 4. **Errors:** game errors subclass `simcore.kernel.errors.SimError` (or the matching generic one: `NotFoundError`, `InvalidDataError`, ...); the API's code mapping is unchanged because the `code` strings are the same.
@@ -16,7 +16,7 @@ What each game changes to run on a release. Measured against TST `main` `3da2f5b
 6. **State and turn** (SC-0003, SC-0005): `GameState` becomes a `CoreState` with registered sub-states; `turn.py`'s `PHASES` tuple becomes registrations into the twelve slots. The acceptance test is the registered order reproducing today's tuple exactly (as `tests/consumers/{pt,tst}_like.py` show) and the golden snapshots and state cache unchanged. Fields of `TurnContext` that phases pass to each other (PT's `work`, `unserved`, `hiring_hook`, the rival moves) become `scratch` keys or stay on a game subclass of the context; `TurnResult`'s extra outputs (PT's client and personal books, TST's many) become scratch values the game's persist step reads.
 7. **Snapshots:** `CompanySnapshot`/`FirmSnapshot` fields become `KpiProvider`s; the persisted `turn_snapshot` row keeps its columns (the provider names the same KPIs).
 8. **Log items:** `LogItem.company_id`/`firm_id` becomes `entity_id`; `link_kind` is a `str` the game checks against its own `LinkKind` literal.
-9. **Calendar:** TST calls `turn_to_ym(turn)` with no start, which keeps meaning January 2010 (the default). PT already passes `start` at every call site (checked: no call without it), so the default's change from 2005 to 2010 moves nothing; PT may drop its `DEFAULT_START`. TST keeps its `START_YEARS` check and `from_2010` series helper (game data rules).
+9. **Calendar:** TST calls `turn_to_ym(turn)` with no start, which keeps meaning January 2010 (the default). PT's engine code passes the save's `start` at every call site, but PT's own default start is January 2005, pinned by its `tests/unit/test_calendar.py`, while sim-core's default is January 2010: PT keeps its 2005 default in `ptk/sim/dates.py` (thin wrappers over sim-core's functions, PT-M19a decision 4) and must not drop it (corrected in 0.4). Plaza passes its `start_ym` everywhere (its test fails on a call without it). TST keeps its `START_YEARS` check and `from_2010` series helper (game data rules).
 10. **Hidden values** (SC-0008): mark hidden fields with `hidden_field()` (potential, hidden traits, true grades, a case's true odds, a rival's true values); make API response models and prompt inputs views; build prompts with `PublicFacts`. This changes no draw.
 11. **Guards:** replace the games' purity, call-site and money-guard tests with calls into `simcore_testing` (their own roots and banned packages), and the golden `--update-golden` option with `simcore_testing.plugin`. The games keep their own golden scripts and snapshot files.
 12. **Persistence and LLM:** take `simcore_db` (pass the game's suffix, sync variable and migrations folder) and `simcore_llm` (pass the story text kinds and the mock's text hooks) instead of local copies. Each keeps its own tables, mappers, Alembic chain, inbox queries and history pruning.
@@ -90,3 +90,57 @@ What 0.3 adds and what each game changes to take it. No consumer's results move.
 ### Plaza and Tech Startup Tycoon
 
 - Nothing changes. A single-currency game need not import `simcore.kernel.currency`.
+
+## 0.4 (SC-2c; SC-0014 to SC-0018)
+
+What 0.4 adds and what each game changes to take it. No consumer's results move: PT's golden snapshots and `state_hashes.json` pass unchanged on 0.4 as PT stands, and with all four moves below applied together in a local PT tree (PT `main` `3a12483`; golden, nine state-cache runs, unit, property and integration suites).
+
+### Partner Track
+
+Pin `v0.4.0`. Each move is independent; the order below is the one the local adoption used.
+
+1. **Fixes (no PT change needed to keep results):**
+   - Hidden fields without a default may use `hidden_field()` again (`ptk/sim/matters/models.py`, `ptk/sim/risk/models.py`); add `simcore.kernel.hidden.hidden_field` to ruff's `flake8-bugbear.extend-immutable-calls`.
+   - Keep `ptk/sim/dates.py` and its January 2005 default (step 9 above, corrected).
+2. **PT-M19a's cuts 3-5 (SC-0016):**
+   - `GameState(RootState)` with `__substates__ = SUB_STATES` and `check_root(GameState)` at import. Nothing else changes: the class, its fields and their order are PT's, so the digest does not move. `FirmSnapshot`'s KPIs may become `KpiProvider`s typed on `GameState`.
+   - `ptk/sim/log.py` keeps `LinkKind` and re-exports sim-core's `LogItem`, `ParamValue` and `inbox_item`; `LogItem(firm_id=...)` and `item.firm_id` become `entity_id` (four sites: `firmorg/delegates.py`, `balance/game.py` twice, `db/state_io.py`, which still writes the `firm_id` column).
+   - `ptk/db/inbox.py`: `render` delegates to `simcore_db.inbox.render`, and `inbox_rows` builds `InboxItemRow`s from `render_items(items, player_id, templates)`.
+3. **Events (SC-0014):** `ptk/sim/events/` keeps PT's triggers, crises, matter draws, effect handlers, catalog, `TargetScheme` (`firm`, `client`, `matter`, extra `partnership`), templates, text requests and placeholder names, and plugs them into `simcore.events`; a new `content.py` holds ADR PT-0013's subject and effect rules. Renames (values and order unchanged): `GameEvent`, `Storyline`, `QueuedEvent`: `firm_id` → `entity_id`, `client_id` → `party_id`, `matter_id` → `project_id`, `practice` → `area`; `Modifier`, `TextRequest`, `EventRequest`: `firm_id` → `entity_id`; `TextRequest.kind` is a `str`. `LIFTED` gains `simcore.events.models.{ColleaguePair, Effect, EventChoice, EventRequest, EventsState, GameEvent, Modifier, QueuedEvent, Storyline, TextRequest}` → `ptk.sim.events.models.*`. `ptk.sim.errors` re-exports the three event errors. `db/events_io.py` writes the renamed fields to the same columns and JSON keys (no migration). PT's no-copy guard cannot list `events` until the package is renamed (as `org` → `firmorg` in 0.2).
+4. **Org, seats, authority and pitches (SC-0017):** `ptk/sim/firmorg/` keeps `practices.py`, `kinds.py`, `seat_phase.py`, each seat's rule bodies, pitch kinds, candidates, execution and measurement, report facts and the action dataclasses, registering into `simcore.org`. Renames: `SeatHolder`, `SeatAuthority`, `SeatDecision`, `Pitch`: `firm_id` → `entity_id` (`Pitch.kind` is a `str`); `FirmLeadership` is `simcore.org.seat_models.EntityLeadership` (PT keeps the alias) with `exco_elected`/`exco_proposed` → `committee_*`; `LeadershipState.firms` → `entities` and `.firm()` → `.entity()`; `OrgView.founder_id` → `root_leader_id`. `LIFTED`'s six seat-model keys move to `simcore.org.seat_models.*` (values unchanged). `db/leadership_io.py` keeps the stored JSON keys (no migration). `interfaces.run_seat_rule` subclasses `HolderMonth`. PT's `HOMONYMS` entry `ptk.sim.firmorg.pitches.Candidate` becomes stale.
+5. **Hiring's phases and actions (SC-0015):** `recruitment/phases.py` becomes `PTRecruiting` (scales, offices, overheads, summer pay, COO rent, campus calendar) plus `_cost_lines`; `actions.py` keeps its dataclasses and dispatcher; `hook.py` maps the core's views to PT's; streams `hiring`, `morale`, `resign`, `tags`, `campus`, `people_gen` are passed in. No class in the digest moves. With cut 4, the adapter's `inbox_item(..., link_kind=...)` needs no `type: ignore`. The adapters and copies PT deletes or replaces are listed in step 6.
+
+6. **The no-copy guard and what PT deletes (SC-0018).** sim-core's CI deselects `test_core_adoption.py::test_no_lifted_module_has_a_copy_in_ptk`; PT enforces it at its own pin (PT-M19c), reading `simcore._lifted.lifted_through(simcore.__version__)` instead of scanning whole packages, and adds `events` beside `people`, `hiring`, `org` and `actions`. On PT `main` `3a12483` with 0.4 pinned and nothing adopted, the guard reports 61 names. The local adoption used thin adapters that kept PT's names for its callers; they are a starting point, and each is deleted once its callers call the core directly:
+   - `ptk/sim/recruitment/actions.py`: `Outcome`, `open_search`, `close_search`, `check_candidate`, `scout`, `make_offer`, `withdraw_offer`, `set_pay_policy`, `lay_off`, `spend_energy` (about fifteen PT modules import it), `open_candidate`, `judgment` → `simcore.hiring.actions` (keep the action dataclasses and the dispatcher).
+   - `ptk/sim/recruitment/phases.py`: `payroll`, `monthly_cost_lines`, `resolve_offers`, `start_signed`, `end_notices`, `expire_candidates`, `lateral_batches`, `morale_and_departures`, `morale_terms`, `monthly_tag_reveals`, `reset_energy`, `apply_scale`, `ask_cents`, `bonus_cents`, `hours_ratio`, `starting_pay`, `CostLine` → `simcore.hiring.phases`/`context`, called with PT's `RecruitingContext` (`PTRecruiting`, which keeps scales, offices, overheads, summer pay, COO rent and the campus calendar) and PT's stream names; callers in `turn.py`, `setup.py` and the API move with them.
+   - `ptk/sim/recruitment/rules.py` and `pay.py`: `OfferPreview`, `offer_preview`, `floor_cents`, `offer_pitch`, `policy_pay_cents`, `prorated` → `simcore.hiring.rules`/`phases`/`formulas`.
+   - `ptk/sim/state.py`: `with_people`, `with_employment`, `with_reveals`, `with_search`, `with_candidates`, `with_offer`, `with_person_states` → `simcore.hiring.records` (`with_firm` and `with_person` stay PT's).
+   - `ptk/sim/interfaces.py`: `SearchView`, `CandidateView`, `HireView` → `simcore.hiring.hook`'s (`firm_id` becomes `entity_id`).
+   - `ptk/sim/partnership/laterals.py`: `resolve_offers` and `open_candidate` are PT's own laterals, not copies: rename them or list them in `HOMONYMS`.
+   - `ptk/sim/firmorg/`: `rules.OrgView`, `ManagerTerms`, `teammates`; `delegates.activity_text`, `plan_offer_salary`, `still_needed`; `seat_data.AuthorityDef`, `Guardrail`; `seat_models.SeatHolder`, `SeatAuthority`, `SeatDecision`, `Pitch`, `LeadershipState` → `simcore.org.*` (PT keeps `FirmLeadership` as an alias, and its rule bodies, pitch kinds, reports' facts and action dataclasses). The stale `HOMONYMS` entry `ptk.sim.firmorg.pitches.Candidate` goes.
+   - `ptk/sim/events/`: the records, director, effects, modifiers, colleagues and render move to `simcore.events`; PT keeps its triggers, handlers, catalog, scheme, templates and `content.py`, and renames the package (as `org` → `firmorg` in 0.2) before listing `events` in the guard.
+   No PT file was committed: the local adoption trees were discarded after the runs.
+
+### Plaza
+
+- **Upgrade** as its own sub-task (from v0.3.0 at PL-M1a; PL-M1a's branch passes its 142 tests and mypy on 0.4 unchanged).
+- **Books:** every clean account starts with `C`, so `Book("clean", "C")` with `Chart(..., default_book="clean")` makes `check_declared`'s stray-account guard the chart's own (`BookError: no book for ...`).
+- **KPIs:** `CashKpis` can be a `LedgerKpiProvider` (`ledger_kpis(state, entity, balances)`) registered with the others, instead of being built inside the snapshot phase.
+- **Hidden values:** `hidden_field()` works without a default under mypy (informant risk, true odds).
+- **UI:** copy `ui/` again (`toSaveSlug(name)`); `NewGameScreen.tsx` calls it unchanged.
+- **Recruiting:** implement `RecruitingContext` (pay, morale, search, intake and books for members) and run `simcore.hiring.phases` with Plaza's own stream names; Plaza writes its own action dataclasses until a core set lands (0.5 follow-up).
+- **Events:** build on `simcore.events` from the start: a `TargetScheme` and catalog in Plaza's words (crew, contact, job), and Plaza's content rules (ADR PL-0008) registered as `ContentRules` text and effect rules so every draft and effect passes them.
+- **Seats:** the council and lieutenants can use `simcore.org` seats, authority and pitches with Plaza's own seat data.
+
+### Tech Startup Tycoon (SC-3)
+
+- Nothing is required. M56 runs on v0.3.0 and nothing it uses changes. At SC-3, TST's 225-field root can become a `RootState` without being restructured.
+
+### Cut to 0.5
+
+| Move | Why it waits |
+| --- | --- |
+| `automation/`, `founder/`, `family/` | Reece: Plaza does not need them until its v2 |
+| PT's risk cases on `Case`, its votes on `Body` | SC-0012's reasons stand (records carry more than `Case`/`Motion`; float tallies in the digest) |
+| Core action dataclasses and dispatchers for hiring and org | Each game's decision-log payloads are its own vocabulary; Plaza needs a core set first |
+| `TurnContext` generic over the root | Bare `TurnContext` annotations would break games under `mypy --strict` on 3.12 (SC-0016) |

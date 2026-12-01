@@ -2,6 +2,37 @@
 
 Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011).
 
+## [0.4.0] - 2026-12-01 (SC-2c; SC-0014 to SC-0018)
+
+The lifts SC-0012 cut from 0.2, from Partner Track at `main` `3a12483` (after PT-M19), and the issues the games reported. A minor release: interfaces are added and three widen backwards-compatibly. **No consumer's results move:** nothing in 0.1-0.3 changes behaviour, no stream is added, every fixture consumer's golden files and `tests/determinism/` are unchanged, and Partner Track's golden snapshots and `state_hashes.json` are unchanged on 0.4, both as PT stands and with every lift below adopted together in a local PT tree (docs/adoption.md, 0.4).
+
+### Added
+
+- `simcore.events` (SC-0014): the events framework (records, catalog, template schema, director with slots, severity caps, cooldowns and storylines, effect resolution, modifiers, colleague pairs, render, describe, draft validation). Subjects are fixed general slots (`entity_id`, `person_ids`, `unit_id`, `party_id`, `project_id`, `area`); targets are strings in the game's words (`TargetScheme`); triggers, effects and text kinds are the game's registrations; `ContentRules` registers subject, effect and text validators. Errors `UnknownEventError`, `EventActionError`, `CriticalEventOpenError` (PT's codes).
+- `simcore.hiring` phases and actions (SC-0015): `context` (`HiringHolder`, `RecruitingContext` with `PayRules`, `MoraleRules`, `SearchRules`, `IntakeRules`, `HiringBooks`, keys, text and accounts), `records`, `phases` (searches, intake, offers, payroll, morale, departures, tag reveals), `actions`, `rules`, `hook` (the delegate's read views); `formulas.policy_pay_cents` and `prorated`. Seven errors with PT's codes.
+- `simcore.org` (SC-0017): `seat_models` (the leadership sub-state), `seats` (seat schema and scoring), `authority` (`AuthorityKinds`, `run_holders`), `pitches`, `reports`, `rules` (`OrgView`, supervisors and mentors), `actions`, `phase`, `delegates` (`work_plans` over a game's `Delegation`). Eight errors with PT's codes.
+- `simcore.state` (SC-0016; PT-M19a's cut 3): `StateRoot`, `RootState` (a game's own frozen root as its state root, over its own fields), `check_root`, `root_digest`, `root_sub_digests`.
+- `simcore_db.inbox` (PT-M19a's cut 5): `TemplateText`, `RenderedItem`, `render_items`.
+- `simcore.interfaces.LedgerKpiProvider`: KPIs that read the closing balances; `advance_turn` passes them (Plaza's PL-M0 report).
+- `Chart.default_book` and `Chart.has_default`: a chart may give every book a prefix and name its default, or have none; an account no prefix claims is then refused (Plaza's PL-M0 report).
+- `simcore.kernel.hidden.HIDDEN_METADATA`.
+- `simcore._lifted` (SC-0018): the modules each release lifted (`LIFTED`, `lifted_in`, `lifted_through`), for consumers' no-copy guards at their pinned version.
+- Tests: each new extension point exercised by all three fixture consumers (events in each game's words, hiring a year on each consumer's own state and context, seats, authority and pitches, ledger KPIs, named default books, each consumer replayed on its own `RootState`); seeded draw-order tests for the director, authority and hiring; Hypothesis properties for the new invariants; a mypy run proving `hidden_field()` is a field specifier.
+
+### Changed
+
+- `hidden_field()` is `dataclasses.field` to type checkers, so mypy's dataclass plugin reads it as a field specifier (PT-0019's core issue 1); at run time it adds the marker as before. sim-core's people models use it (metadata unchanged). Ruff users add `simcore.kernel.hidden.hidden_field` to `flake8-bugbear.extend-immutable-calls`.
+- `KpiProvider.kpis` takes `state: Any` (the game's root) and `build_snapshot` reads any `StateRoot`; a provider typed on `CoreState` still conforms.
+- `Chart` no longer requires an empty-prefix book (`tests/unit/test_ledger.py`'s chart test now checks the 0.4 rules: at most one empty prefix, a named default must be a book and agree with the empty prefix, at least one book).
+- `simcore_db.inbox.render` takes any `TemplateText`.
+- `ui/lib/slug.ts`: `toSaveSlug(name)` (was `companyName`); manifest updated.
+- `docs/adoption.md`: sim-core is public, so no token or secret is needed; PT keeps its January 2005 calendar default in `ptk/sim/dates.py`.
+- CI `downstream` (SC-0018, Reece 2026-12-01): runs PT `main` `3a12483` (was PT-M19's branch commit) and deselects PT's no-copy adoption guard, which a release lifting new code fails by construction (61 clashes on 0.4, all code PT still holds); PT enforces it at its own pin (PT-M19c). Golden snapshots, the nine state-cache runs, `test_core_adoption.py`'s other tests and `test_core_cases.py` still gate the release.
+
+### Cut to 0.5
+
+`automation/`, `founder/` and `family/` (Reece: Plaza does not need them until its v2). PT's risk cases on `Case` and its votes on `Body` (SC-0012's reasons stand). Core action dataclasses and a dispatcher for hiring and org (each game's decision-log vocabulary stays its own in 0.4).
+
 ## [0.3.0] - 2026-11-28 (PT-M19; SC-0013)
 
 Currencies and the monthly translation of foreign books. A minor release: an interface is added. **No consumer's results move:** nothing in 0.2 changes, no stream is added, and every fixture consumer's golden files and `tests/determinism/` are unchanged. Partner Track's own results move in PT-M19 for its own reasons (its entry type, balances keyed by currency, offices' books in their own currencies), recorded in its CHANGELOG.

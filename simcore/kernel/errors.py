@@ -108,3 +108,103 @@ class InvalidActionError(SimError):
     """An immediate action breaks a rule (TST ADR-0014)."""
 
     code = "invalid_action"
+
+
+# --- Org, seats, authority and pitches (0.4: lifted from PT with the same codes) -----------
+
+
+class OrgRuleError(SimError):
+    """An org rule forbids the action (unit kinds, leaders, plans)."""
+
+    code = "org_rule"
+
+
+class OrgActionError(SimError):
+    """An org action's fields are invalid."""
+
+    code = "invalid_org_action"
+
+
+class UnknownUnitError(NotFoundError):
+    code = "unknown_unit"
+
+
+class UnknownPlanError(NotFoundError):
+    code = "unknown_plan"
+
+
+class SeatRuleError(SimError):
+    """A seat rule forbids the action (stage, eligibility, one seat each, guardrails)."""
+
+    code = "seat_rule"
+
+
+class UnknownSeatError(NotFoundError):
+    code = "unknown_seat"
+
+
+class UnknownPitchError(NotFoundError):
+    code = "unknown_pitch"
+
+
+class OneOffError(SimError):
+    """The game's one-off decisions are always the player's, never within a seat's
+    authority (TST 24.1)."""
+
+    code = "one_off"
+
+
+# --- Events (0.4: lifted from PT with the same codes) ---------------------------------------
+
+
+class UnknownEventError(NotFoundError):
+    code = "unknown_event"
+
+
+class EventActionError(SimError):
+    """An event cannot be answered that way (already answered, no such choice)."""
+
+    code = "invalid_event_action"
+
+
+class CriticalEventOpenError(SimError):
+    """Continue is refused while a critical event waits for the player."""
+
+    code = "critical_event_open"
+
+    def __init__(self, message: str, event_id: int) -> None:
+        super().__init__(message)
+        self.event_id = event_id
+
+
+# --- Hiring's actions (0.4: lifted from PT with the same codes) ------------------------------
+
+
+class InsufficientEnergyError(SimError):
+    code = "insufficient_energy"
+
+
+class InterviewRequiredError(SimError):
+    """An offer needs an interview first (TST ADR-0016)."""
+
+    code = "interview_required"
+
+
+class OfferExistsError(SimError):
+    code = "offer_exists"
+
+
+class UnknownPersonError(NotFoundError):
+    code = "unknown_person"
+
+
+class UnknownSearchError(NotFoundError):
+    code = "unknown_search"
+
+
+class UnknownCandidateError(NotFoundError):
+    code = "unknown_candidate"
+
+
+class UnknownOfferError(NotFoundError):
+    code = "unknown_offer"

@@ -1,6 +1,6 @@
 [project]
 name = "simcore"
-version = "0.3.0"
+version = "0.4.0"
 description = "sim-core: the shared, pure simulation kernel of Tech Startup Tycoon, Partner Track and Plaza"
 requires-python = ">=3.12,<3.13"
 # The pure kernel's own needs (TST ADR-0001's list): numpy for the seeded streams, pydantic
@@ -41,6 +41,10 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ruff.lint.flake8-bugbear]
+# `hidden_field()` is a field specifier (dataclasses.field with a marker), not a shared default.
+extend-immutable-calls = ["simcore.kernel.hidden.hidden_field"]
 
 [tool.ruff.lint.per-file-ignores]
 "simcore/kernel/dmath.py" = ["E501"]

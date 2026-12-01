@@ -8,15 +8,22 @@ the canonical encoding that is also its save mapper contract (`encode_state`/`de
 
 In 0.1 the core owns no entity sub-states itself; people, employments and reveals join it in
 0.2 (SC-2), when PT's people spine moves in.
+
+0.4 (SC-0016): a game may keep its own root dataclass and make it a state root instead of
+holding a `CoreState`: `RootState` gives a frozen root `sub`, `with_sub` and `with_turn` over
+its own fields, one per registered sub-state (the field is named by the sub-state's key), and
+`StateRoot` is the protocol both satisfy. The root's class and field order are the game's, so
+a digest that hashes the root by class and fields does not move.
 """
 
 from __future__ import annotations
 
 import dataclasses
+import typing
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any, TypeVar, cast
+from typing import Any, ClassVar, Protocol, Self, TypeVar, cast, runtime_checkable
 
 from simcore.kernel.errors import SubStateError
 from simcore.state.codec import Json, decode, digest_of, encode
@@ -123,6 +130,77 @@ class CoreState:
         return dataclasses.replace(self, meta=dataclasses.replace(self.meta, **changes))
 
 
+@runtime_checkable
+class StateRoot(Protocol):
+    """What the core's machinery needs of a game state: `CoreState` and any `RootState`."""
+
+    @property
+    def turn(self) -> int: ...
+
+    def sub(self, kind: type[S]) -> S: ...
+
+    def with_sub(self, value: object) -> Self: ...
+
+    def with_turn(self, turn: int) -> Self: ...
+
+
+class RootState:
+    """A mixin making a game's own frozen root dataclass a state root (0.4; SC-0016).
+
+    The subclass declares `__substates__: ClassVar[SubStateRegistry] = ...`; each registered
+    sub-state is the root's field named by its key, of its type. `check_root` checks that at
+    start-up. The mixin adds no field and no slot, so the root's own fields, their order and
+    the class's name are what a digest sees, exactly as before."""
+
+    __slots__ = ()
+    __substates__: ClassVar[SubStateRegistry]
+
+    def sub(self, kind: type[S]) -> S:
+        spec = type(self).__substates__.spec_for(kind)
+        return cast(S, getattr(self, spec.key))
+
+    def with_sub(self, value: object) -> Self:
+        spec = type(self).__substates__.spec_for(type(value))
+        return cast(Self, dataclasses.replace(cast(Any, self), **{spec.key: value}))
+
+    def with_turn(self, turn: int) -> Self:
+        return cast(Self, dataclasses.replace(cast(Any, self), turn=turn))
+
+
+def check_root(cls: type) -> None:
+    """Refuse a root class that is not a frozen dataclass with an int `turn` and one field per
+    registered sub-state (named by its key, annotated with its type)."""
+    params = getattr(cls, "__dataclass_params__", None)
+    if params is None or not params.frozen:
+        raise SubStateError(f"state root {cls.__name__} must be a frozen dataclass")
+    registry = getattr(cls, "__substates__", None)
+    if not isinstance(registry, SubStateRegistry):
+        raise SubStateError(f"state root {cls.__name__} declares no __substates__ registry")
+    fields = {f.name: f for f in dataclasses.fields(cls)}
+    if "turn" not in fields:
+        raise SubStateError(f"state root {cls.__name__} has no turn field")
+    hints = typing.get_type_hints(cls)
+    if hints.get("turn") is not int:
+        raise SubStateError(f"state root {cls.__name__}: turn must be an int")
+    for spec in registry.specs:
+        if spec.key not in fields:
+            raise SubStateError(f"state root {cls.__name__} has no field {spec.key!r}")
+        if hints.get(spec.key) is not spec.type:
+            raise SubStateError(
+                f"state root {cls.__name__}: field {spec.key} is not a {spec.type.__name__}"
+            )
+
+
+def root_digest(root: object) -> str:
+    """sha256 over the canonical encoding of a game's root (any encodable dataclass)."""
+    return digest_of(encode(root))
+
+
+def root_sub_digests(root: RootState) -> dict[str, str]:
+    """Each registered sub-state's digest on a `RootState`, to say which one moved."""
+    return {s.key: digest_of(encode(getattr(root, s.key))) for s in type(root).__substates__.specs}
+
+
 def encode_state(state: CoreState) -> dict[str, Json]:
     """The save mapper contract: everything a game persists, as canonical JSON-safe data."""
     return {
@@ -173,11 +251,16 @@ def sub_digests(state: CoreState) -> dict[str, str]:
 
 __all__ = [
     "CoreState",
+    "RootState",
     "SaveMeta",
+    "StateRoot",
     "SubStateRegistry",
     "SubStateSpec",
+    "check_root",
     "decode_state",
     "encode_state",
+    "root_digest",
+    "root_sub_digests",
     "state_digest",
     "sub_digests",
 ]

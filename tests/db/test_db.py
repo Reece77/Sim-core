@@ -6,11 +6,12 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from pydantic import BaseModel
 from sqlalchemy import text
 
-from simcore.kernel.log import inbox_item
+from simcore.kernel.log import LogItem, inbox_item
 from simcore_db import backup
-from simcore_db.inbox import InboxTemplate, indefinite_article, render
+from simcore_db.inbox import InboxTemplate, indefinite_article, render, render_items
 from simcore_db.migrate import Migrator
 from simcore_db.session import make_engine, make_sessionmaker, shared_engine
 from simcore_db.turns import SaveBusyError, SaveLocks, run_in_transaction
@@ -101,3 +102,28 @@ def test_inbox_rendering() -> None:
     )
     assert title == "Ada joins" and body == "Ada joins as an engineer at $123,456.78."
     assert indefinite_article("hour") == "an" and indefinite_article("user") == "a"
+
+
+def test_render_items_takes_a_games_own_templates_and_keeps_the_players_items() -> None:
+    """0.4 (PT-M19a's cut 5): any template with a title and body; others' items and untemplated
+    items stay in the turn log only; emission order is kept."""
+
+    class GameTemplate(BaseModel):  # a game's own data model, as PT's InboxTemplate
+        title: str
+        body: str
+        category: str = "people"
+
+    templates = {"hired": GameTemplate(title="{name} joins", body="Pay {salary_cents}.")}
+    items = [
+        inbox_item(3, 1, "hired", name="Ada", salary_cents=100),
+        inbox_item(3, 2, "hired", name="Bo", salary_cents=200),
+        LogItem(3, 1, "note", "turn log only"),
+        inbox_item(3, 1, "hired", name="Cy", salary_cents=300, link_kind="person", link_id=9),
+    ]
+    out = render_items(items, 1, templates)
+    assert [(r.title, r.body) for r in out] == [
+        ("Ada joins", "Pay $1.00."),
+        ("Cy joins", "Pay $3.00."),
+    ]
+    assert out[1].item.link_kind == "person" and out[1].item.link_id == 9
+    assert all(r.template == "hired" for r in out)
