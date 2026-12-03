@@ -91,6 +91,38 @@ What 0.3 adds and what each game changes to take it. No consumer's results move.
 
 - Nothing changes. A single-currency game need not import `simcore.kernel.currency`.
 
+## 0.5 (SC-0019: the games' reports; Sim-core#2)
+
+Nothing is required: every change is additive or opt-in, and each game's golden snapshots and state cache pass unchanged on 0.5.0 as its `main` stands (CHANGELOG, "Downstream"). Pin `v0.5.0` to take what follows. Interfaces stay changeable until 1.0, which now follows Plaza's PL-M7 (Reece, 2026-12-03).
+
+### Plaza
+
+- **Desertion:** `TEXT = HiringText(..., resign_reason="deserted")`; `_desertions` and `CORE_RESIGNED` in `plaza/sim/recruitment.py` can go. Results are unchanged: the core writes "deserted" where Plaza renamed "resigned" in the same turn.
+- **Energy:** `energy_per_month` is already 0, so `starting_pay` no longer creates the leader's energy record; the strip in `start_recruitment` becomes a no-op and can go.
+- **The sponsor in `check_search`:** `request.actor_id` is the acting member; a sponsor check written outside `check_search` can move into it.
+- **Never-hired recruits:** call `phases.retire_unhired(h, after_months=N)` in the people phase (after `expire_candidates`), with `N` in `balance.yaml`, and drop Plaza's own rows of the returned ids (`search_regions` holds searches, not people, so likely none). This moves Plaza's results (fewer people in the state and the digest): a decision for a Plaza milestone, with golden snapshots and the state cache regenerated and the reason in its CHANGELOG.
+- **Hours:** Plaza's members' hours are area hours since PL-M3a, so the default is right. A context that wants every hour to count implements `worked_tenths(work)` (`WorkedHoursRule`).
+- **Areas (PL-M17):** an `AreaRule` may read the game's data from `ctx.data`, passed as `run_areas(..., data=...)`, or keep it in its constructor.
+
+### Partner Track
+
+- Nothing changes. PT's contexts keep "resigned", track energy and count area hours, so every default is PT's own behaviour. `retire_unhired` is available if PT wants to prune its lateral and campus pools; calling it moves PT's results.
+
+### Tech Startup Tycoon (Sim-core#2)
+
+- `money_ext`'s `times_over` and `ceil_div` become imports from `simcore.kernel.money`; TST's no-copy check (`test_the_thin_module_holds_only_what_sim_core_lacks`) then holds with nothing left in the thin module.
+- The migrator: `Migrator.ensure_current` raises `simcore.kernel.errors.SaveTooNewError` for a save from a newer build; TST's patch goes, and its API maps the same `save_too_new` code.
+- The purity test: `scan_package(TST_SIM, banned, allowed=("threading",))`.
+- The money guard: `scan(TST_SIM, aliases=WIDE_ALIASES)` matches TST's M57r-A guard (`times_over` and `round_half_even` are exact by default).
+
+### Cut to 0.6
+
+| Move | Why it waits |
+| --- | --- |
+| `automation/`, `founder/`, `family/` | A lift of about 6,500 lines needs a local PT adoption showing PT's results unchanged; no consumer needs them before Plaza's v2 (SC-0019 decision 11) |
+| PT's risk cases on `Case`, its votes on `Body`; core action dataclasses and dispatchers; `TurnContext` generic over the root | As in 0.4's cut |
+| Plaza's other PL-M1b points: a stream for a lateral recruit's starting strain; `people_month` reading `judgment_of_talent` by name | Not in 0.5's brief |
+
 ## 0.4.1 (the three-consumer downstream gate)
 
 No game needs to change anything: 0.4.1 changes no library code, so its results equal 0.4.0's. Taking it is optional (pin `v0.4.1` where a game would pin `v0.4.0`).

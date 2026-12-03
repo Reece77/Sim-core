@@ -2,6 +2,48 @@
 
 Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011).
 
+## [0.5.0] - 2026-12-03 (SC-0019: the games' reports; Sim-core#2)
+
+Plaza's PL-M1b and PL-M3a reports and TST's requests in Reece77/Sim-core#2. A minor release: interfaces are added and widen backwards-compatibly (SC-0011). **No consumer's results move:** no protocol gains a required member, every new behaviour is a default that equals 0.4's or an opt-in, no stream is added, every fixture consumer's golden files and `tests/determinism/` are unchanged, and the downstream job runs Partner Track, Tech Startup Tycoon and Plaza at their current `main` with golden snapshots and state caches unchanged (below). Nothing is lifted.
+
+### Added
+
+- `simcore.hiring` (PL-M1b's report):
+  - `HiringText.resign_reason` (default `"resigned"`): the end reason a resignation writes, in the game's words.
+  - `SearchRequest.actor_id` (default None): `open_search` sets it to the acting person before `SearchRules.check_search` and `on_search_opened` read the request, so a game's check can read the sponsor; a request naming another actor is refused (`InvalidActionError`).
+  - `phases.retire_unhired(state, *, after_months)` and `records.without_people`: an opt-in step that retires recruits who were never hired (candidate `expired` at least `after_months` ago, never offered, never employed), with their candidate record, person state and reveals; offers and employments are untouched and the highest person id is kept, so ids are never reused. Returns the retired ids.
+  - `context.WorkedHoursRule` (optional, `runtime_checkable`): a context with `worked_tenths(work)` decides which hours count toward morale's hours term; `phases.area_worked_tenths` is the default (PT's), and `hours_ratio` takes `worked_tenths=` (PL-M3a's note 1).
+- `simcore.interfaces.AreaContext.data` (default None), filled by `run_areas(..., data=...)`; the rule's constructor remains an alternative (PL-M3a's note 2).
+- Sim-core#2 (TST M56, M57r-A/B): `simcore.kernel.money.times_over(amount, divisor, *rates)` (exact, rounded half to even once) and `ceil_div`; `simcore.kernel.errors.SaveTooNewError` (`save_too_new`), raised by `simcore_db.migrate.Migrator.ensure_current` for a revision its migrations folder does not know, before any backup or upgrade; `simcore_testing.purity.find_violations`/`scan_package(..., allowed=...)`; `simcore_testing.money_guard.REVIEW_10_ALIASES` and `WIDE_ALIASES` with `scan(..., aliases=...)`.
+- ADR SC-0019. Tests: each change on all three fixture consumers (`tests/consumers/test_hiring_v05.py`, `test_areas_v05.py`), a Hypothesis property that retirement never touches a hired or offered person and never lowers the next id, a property that `times_over` is the exact rational rounded once, the migrator's refusal leaving the save byte-identical, and the guards' new parameters.
+
+### Changed
+
+- `starting_pay` gives founders an energy record only when the context's `energy_per_month` is positive; 0 means the game tracks no energy (PL-M1b's report). PT and every fixture consumer track energy, so nothing they hold changes.
+- `simcore_testing.money_guard.EXACT_CALLS` gains `times_over` and `round_half_even` (fewer false hits, never more). The default aliases are unchanged: the wider set is opt-in, because on `simcore/` it flags seven scores and attributes named `value`.
+- Docstrings: `WorkSource` and `WorkItem` describe the items of value an entity takes in a month (fees for work, a tax, a contract's revenue; `units` is 1 when an item has no measure); `hours_ratio` says whose hours count; `simcore.interfaces` says the 1.0 freeze follows Plaza's PL-M7 (Reece, 2026-12-03; SC-0011's freeze point amended).
+- CI `downstream`: each consumer at its current `main` (see the workflow's `*_REF`).
+- `simcore._lifted.LIFTED` gains `("0.5.0", ())`.
+
+### Downstream (the exit test)
+
+Each consumer at its current `main`, with the 0.5.0 candidate installed in place of its pin, in CI (run `47190685537`); Partner Track and Plaza also locally, with the same results:
+
+| Consumer (pin) | `main` | Golden snapshots | State cache | Other gates |
+| --- | --- | --- | --- | --- |
+| Partner Track (v0.4.0) | `52353a9` (PT-M21) | unchanged | nine runs unchanged | `test_core_adoption.py` (less the no-copy guard family, SC-0019 decision 12) and `test_core_cases.py` pass |
+| Tech Startup Tycoon (v0.3.0) | `b6e86ef` | unchanged | M30's nine 360-month runs unchanged | stream corpus and M56's core tests pass (less the two no-copy checks) |
+| Plaza (v0.4.1) | `d579dbf` (PL-M3a) | unchanged, twice | unchanged, twice | stream tests pass |
+
+Plaza was also run locally with 0.5's options adopted (`HiringText(resign_reason="deserted")` in place of its `_desertions` rename, and no energy-record strip after `starting_pay`): golden snapshots, the state cache, the stream tests and every unit test pass unchanged. No Plaza file was committed.
+
+### Not in this release
+
+- `automation/`, `founder/` and `family/` move in 0.6 (SC-0019 decision 11): a lift of about 6,500 lines needs its own local PT adoption to show PT's results unchanged, and no consumer needs them before Plaza's v2.
+- The 1.0 freeze: after Plaza's PL-M7 (Reece, 2026-12-03).
+- Plaza's other PL-M1b points (a stream for a lateral recruit's starting strain in `lateral_batches`; `people_month` reading `judgment_of_talent` by name) were not in this brief.
+- Still cut from 0.4: PT's risk cases on `Case` and votes on `Body`; core action dataclasses and dispatchers for hiring and org; `TurnContext` generic over the root.
+
 ## [0.4.1] - 2026-12-01 (SC-0018's downstream gate on all three consumers)
 
 A patch: **no library code changes** and no consumer's results move. The release gate now runs every consumer, each at a pinned `main` commit recorded in `.github/workflows/check.yml`, with the candidate installed in place of its sim-core pin. Only results gate the release; each consumer's no-copy adoption guard is deselected, as SC-0018 decision 2 rules, and enforced in the consumer at its own pin.

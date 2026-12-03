@@ -19,9 +19,9 @@ env:
   # Plan guard 12 (SC-0010 4, SC-0011 2, SC-0018): each consumer's golden snapshots, state cache
   # and determinism tests run against this candidate in place of its pin, at a fixed main commit.
   # All three repositories are public: no token. Move a ref only by a release that says so.
-  PT_REF: 3a12483ddd3c1fbf425e7e1b7671b302e851edf3  # Reece77/LawGame main after PT-M19 (PR #41)
-  TST_REF: 6c80f56731d24f676002ffa4312578e972e27523  # Reece77/Tech_Executive_Tycoon main after M56 (PR #124)
-  PLAZA_REF: 06a8f65db08537b77bd636bd0b7b057e60b45c6e  # Reece77/Plaza main after PL-M1a (PR #4)
+  PT_REF: 52353a9ba9f51ad2ccfc10e8db404fe725a0025c  # Reece77/LawGame main after PT-M21 (PR #51)
+  TST_REF: b6e86ef53a8228c587a4e5cbf740a9865a8a55bf  # Reece77/Tech_Executive_Tycoon main after the v7 round-2 docs (PR #127)
+  PLAZA_REF: d579dbf3879c407ebcd13b9690efa7d103445c40  # Reece77/Plaza main after PL-M3a (PR #7)
 
 jobs:
   check:
@@ -81,11 +81,15 @@ jobs:
       - name: Partner Track's golden snapshots and state cache (all nine runs) on the candidate
         working-directory: pt/backend
         # Adoption guard: enforced in PT at its own pin (PT-M19c), not by a release that lifts new
-        # code (SC-0018: a release gates on consumers' results, not on their adoption).
+        # code (SC-0018: a release gates on consumers' results, not on their adoption). Its two
+        # helper checks (PT-M19c) assert the installed sim-core is PT's pinned version, which no
+        # candidate is (SC-0019 decision 12).
         run: >-
           uv run --no-sync pytest -q -n auto -p no:cacheprovider tests/golden
           tests/balance/test_state_cache.py tests/unit/test_core_adoption.py tests/unit/test_core_cases.py
           --deselect tests/unit/test_core_adoption.py::test_no_lifted_module_has_a_copy_in_ptk
+          --deselect tests/unit/test_core_adoption.py::test_the_guard_reads_the_lifted_modules_of_pts_pin
+          --deselect tests/unit/test_core_adoption.py::test_every_homonym_is_live
 
   downstream-tst:
     name: downstream (Tech Startup Tycoon)
@@ -152,7 +156,7 @@ jobs:
       - name: Plaza's golden snapshots, state cache and streams on the candidate, in two processes
         working-directory: plaza/backend
         # Plaza's determinism job (make golden-twice) is two separate processes; the same here.
-        # Plaza at PL-M1a has no no-copy adoption guard, so nothing is deselected.
+        # Plaza has no no-copy adoption guard in these files, so nothing is deselected.
         run: |
           uv run --no-sync pytest -q -p no:cacheprovider tests/golden tests/unit/test_state_cache.py tests/unit/test_streams.py
           uv run --no-sync pytest -q -p no:cacheprovider tests/golden tests/unit/test_state_cache.py tests/unit/test_streams.py

@@ -68,9 +68,19 @@ def _dotted(node: ast.expr) -> str | None:
     return None
 
 
-def find_violations(path: Path, root: Path, banned_packages: Iterable[str] = ()) -> list[str]:
-    """Every purity problem in one module of the package rooted at `root`."""
-    banned = (*BANNED_STDLIB, *banned_packages)
+def find_violations(
+    path: Path,
+    root: Path,
+    banned_packages: Iterable[str] = (),
+    *,
+    allowed: Iterable[str] = (),
+) -> list[str]:
+    """Every purity problem in one module of the package rooted at `root`. `allowed` (0.5)
+    names modules a game's engine may import although they are banned by default (TST's
+    `threading`, whose lock guards its derived-value memo); an allowed module and its
+    submodules are not reported. Banned builtins, the clock and `numpy.random` stay banned."""
+    allow = tuple(allowed)
+    banned = tuple(b for b in (*BANNED_STDLIB, *banned_packages) if not _is_banned(b, allow))
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     module = _module_parts(path, root)
     package = module if path.name == "__init__.py" else module[:-1]
@@ -119,6 +129,12 @@ def find_violations(path: Path, root: Path, banned_packages: Iterable[str] = ())
     return problems
 
 
-def scan_package(root: Path, banned_packages: Iterable[str] = ()) -> list[str]:
-    banned = tuple(banned_packages)
-    return [p for f in sorted(root.rglob("*.py")) for p in find_violations(f, root, banned)]
+def scan_package(
+    root: Path, banned_packages: Iterable[str] = (), *, allowed: Iterable[str] = ()
+) -> list[str]:
+    banned, allow = tuple(banned_packages), tuple(allowed)
+    return [
+        p
+        for f in sorted(root.rglob("*.py"))
+        for p in find_violations(f, root, banned, allowed=allow)
+    ]

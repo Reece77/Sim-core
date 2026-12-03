@@ -13,7 +13,8 @@ only through two things:
     pay, the year-end market bonus, the pay policy (read and set), salary accounts, benefits,
     the places that post payroll, a place's cost lines (rent, overheads, the trial programme's
     pay are the game's), the placement fee of a hire;
-  - `MoraleRules`: interests a person's role favours, hours targets, sponsors, extra morale
+  - `MoraleRules`: interests a person's role favours, hours targets (and, optionally, which
+    hours count: `WorkedHoursRule`, 0.5), sponsors, extra morale
     terms (PT: the manager and pro bono terms) added one by one after the core's four, a
     person's morale factor (PT: event modifiers), the month's market pull on resignations,
     the entity's resignation factor, bonus timing, who resigns at all;
@@ -36,7 +37,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Literal, Protocol, runtime_checkable
 
 import numpy as np
 
@@ -190,7 +191,12 @@ class IntakeGroup:
 @dataclass(frozen=True, slots=True)
 class SearchRequest:
     """An open-search request as the core reads it: `place` is where the hire would work
-    (PT: a city; None: the entity's home)."""
+    (PT: a city; None: the entity's home).
+
+    `actor_id` (0.5) is the person opening the search. The caller may leave it None:
+    `open_search` sets it to its `actor_id` before `SearchRules.check_search` and
+    `on_search_opened` read the request, so a game's check can look at the sponsor (PL-M1b's
+    report). A request naming a different actor is refused."""
 
     role: str
     channel: str
@@ -198,6 +204,7 @@ class SearchRequest:
     tiers: tuple[str, ...] = ()
     plan_id: int | None = None
     place: str | None = None
+    actor_id: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -230,7 +237,10 @@ class HiringText:
     intake_pool: str = "intake_pool"
     candidates_arrived: str = "candidates_arrived"
     bonuses_paid: str = "bonuses_paid"
-    resigned: str = "resigned"
+    resigned: str = "resigned"  # inbox template of a resignation
+    # 0.5: the end reason a resignation writes on the employment (`Employment.end_reason`), in
+    # the game's words (PL: "deserted"); PT's "resigned" by default.
+    resign_reason: str = "resigned"
     tag_revealed: str = "tag_revealed"
     laid_off: str = "laid_off"
     fee_memo: str = "Placement fee: {name}"
@@ -345,7 +355,7 @@ class SearchRules[S](Protocol):
     def channel_label(self, channel: str) -> str: ...
 
     @property
-    def energy_per_month(self) -> int: ...
+    def energy_per_month(self) -> int: ...  # 0 (0.5): the game tracks no energy
 
 
 class IntakeRules[S](Protocol):
@@ -361,6 +371,16 @@ class IntakeRules[S](Protocol):
     def intake_level(self) -> str: ...
     @property
     def intake_knowledge(self) -> Sequence[str]: ...
+
+
+@runtime_checkable
+class WorkedHoursRule(Protocol):
+    """Optional (0.5): which of a month's hours count toward morale's hours term. A context
+    that also has this method decides; one without it keeps the default
+    (`simcore.hiring.phases.area_worked_tenths`: area hours, less unpaid hours the entity does
+    not credit, PT's billable reading). PL-M3a's interface report, note 1."""
+
+    def worked_tenths(self, work: WorkMonth) -> int: ...
 
 
 class RecruitingContext[S, E, L](

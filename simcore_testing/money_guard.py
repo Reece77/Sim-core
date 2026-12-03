@@ -34,7 +34,10 @@ from pathlib import Path
 
 SIM = Path(__file__).resolve().parents[1] / "simcore"
 ALLOW = "money-exact:"
-EXACT_CALLS = frozenset({"exact", "Fraction", "times", "pct_of", "to_millicents"})
+# 0.5 (TST M57r-A, review 10 item 7): `times_over` and `round_half_even` are exact too.
+EXACT_CALLS = frozenset(
+    {"exact", "Fraction", "times", "times_over", "round_half_even", "pct_of", "to_millicents"}
+)
 THROUGH = frozenset({"min", "max", "abs", "sum", "round", "int"})
 MATH = frozenset({"sqrt", "exp", "log", "log10", "pow", "tanh", "erf", "log1p", "expm1"})
 SKIP_FILES = frozenset({"money.py"})
@@ -58,6 +61,32 @@ ALIASES = frozenset(
         "capex",
     }
 )
+# 0.5 (TST M57r-A, review 10 item 7): seventeen more names money was found carried under.
+# Opt-in, so a game's guard does not tighten at the upgrade: pass `aliases=WIDE_ALIASES` to
+# `scan` (TST does). sim-core's own guard keeps `ALIASES`: its generic `value`s are
+# scores and attributes, not money.
+REVIEW_10_ALIASES = frozenset(
+    {
+        "price",
+        "prices",
+        "cash",
+        "value",
+        "values",
+        "premium",
+        "premiums",
+        "deposit",
+        "deposits",
+        "loan",
+        "loans",
+        "notional",
+        "claims",
+        "budget",
+        "budgets",
+        "balance",
+        "balances",
+    }
+)
+WIDE_ALIASES = ALIASES | REVIEW_10_ALIASES
 FLOAT_ITERS = frozenset({"items", "values"})  # a float mapping's iteration yields floats
 
 
@@ -71,9 +100,9 @@ class Hit:
         return f"{self.path}:{self.line}: {self.code}"
 
 
-def money_name(name: str) -> bool:
+def money_name(name: str, aliases: frozenset[str] = ALIASES) -> bool:
     """`price_cents`, `revenue`, `drug_sales`, `cost`: a name that carries money."""
-    return "cents" in name or any(part in ALIASES for part in name.lower().split("_"))
+    return "cents" in name or any(part in aliases for part in name.lower().split("_"))
 
 
 def _name(node: ast.AST) -> str | None:
@@ -115,8 +144,10 @@ def declared_floats(files: list[Path]) -> tuple[frozenset[str], frozenset[str]]:
 
 
 class _Scan:
-    def __init__(self, fields: frozenset[str], funcs: frozenset[str]) -> None:
-        self.fields, self.funcs = fields, funcs
+    def __init__(
+        self, fields: frozenset[str], funcs: frozenset[str], aliases: frozenset[str] = ALIASES
+    ) -> None:
+        self.fields, self.funcs, self.aliases = fields, funcs, aliases
         self.locals: set[str] = set()
         self.exacts: set[str] = set()  # locals holding an exact rational
         self.monies: set[str] = set()  # locals assigned money under any name
@@ -179,9 +210,9 @@ class _Scan:
             return False
         match node:
             case ast.Name(id=name):
-                return money_name(name) or name in self.monies
+                return money_name(name, self.aliases) or name in self.monies
             case ast.Attribute(attr=name):
-                return money_name(name)
+                return money_name(name, self.aliases)
             case ast.Subscript(value=value):
                 return self.money(value)  # revenue[cid]
             case ast.BinOp(left=left, right=right):
@@ -300,7 +331,9 @@ def _scopes(tree: ast.Module) -> Iterator[ast.AST]:
             yield node
 
 
-def scan(root: Path = SIM) -> list[Hit]:
+def scan(root: Path = SIM, *, aliases: frozenset[str] = ALIASES) -> list[Hit]:
+    """Every unallowed float-money operation under `root`. `aliases` are the words that make a
+    name money (0.5: `WIDE_ALIASES` adds TST's review-10 names)."""
     files = sorted(p for p in root.rglob("*.py") if p.name not in SKIP_FILES)
     fields, funcs = declared_floats(files)
     hits: dict[tuple[str, int], Hit] = {}
@@ -311,7 +344,7 @@ def scan(root: Path = SIM) -> list[Hit]:
         display = _display(tree)
         rel = path.relative_to(root).as_posix()
         for scope in _scopes(tree):
-            s = _Scan(fields, funcs)
+            s = _Scan(fields, funcs, aliases)
             s.function_locals(scope)
             body = scope.body if isinstance(scope, ast.Module) else [scope]
             for top in body:
