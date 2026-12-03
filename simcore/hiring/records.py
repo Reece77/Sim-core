@@ -67,6 +67,22 @@ def with_people[S: HiringHolder](state: S, people: Iterable[Person]) -> S:
     return replace(state, people=tuple(sorted([*rest, *new.values()], key=lambda p: p.id)))
 
 
+def without_people[S: HiringHolder](state: S, person_ids: Iterable[int]) -> S:
+    """0.5: the state with these people gone, with their candidate records, person states and
+    every reveal of them (by any observer). Employments, searches and offers are untouched:
+    `retire_unhired` only names people who have none. An empty batch returns the state."""
+    gone = frozenset(person_ids)
+    if not gone:
+        return state
+    return replace(
+        state,
+        people=tuple(p for p in state.people if p.id not in gone),
+        candidates=tuple(c for c in state.candidates if c.person_id not in gone),
+        person_states=tuple(ps for ps in state.person_states if ps.person_id not in gone),
+        reveals=tuple(r for r in state.reveals if r.person_id not in gone),
+    )
+
+
 class HiringRecords:
     """Linear id lookups over the holder's tuples (`HiringHolder`'s methods), for a frozen
     dataclass that declares the tuples as fields. Ids are max + 1 of each table."""

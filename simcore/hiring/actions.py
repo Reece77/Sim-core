@@ -112,6 +112,12 @@ def open_search[S: HiringHolder, E, L](
     """The game checks the request (role, channel, tiers, season, cash); the actor spends the
     channel's energy; the search opens; the game records where it hires (`place`)."""
     entity = acting_entity(state, actor_id)
+    if request.actor_id is None:
+        request = replace(request, actor_id=actor_id)
+    elif request.actor_id != actor_id:
+        raise InvalidActionError(
+            f"the request names actor {request.actor_id}, but {actor_id} is acting"
+        )
     ctx.check_search(state, entity, request, balances)
     state = _spend(state, ctx, actor_id, request.channel)
     search = Search(

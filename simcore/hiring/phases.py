@@ -29,6 +29,7 @@ from simcore.hiring.context import (
     PayrollTally,
     Posting,
     RecruitingContext,
+    WorkedHoursRule,
 )
 from simcore.hiring.formulas import (
     ROLL_RANGE,
@@ -59,6 +60,7 @@ from simcore.hiring.records import (
     with_person_states,
     with_reveals,
     with_search,
+    without_people,
 )
 from simcore.kernel.calendar import MONTHS_PER_YEAR, YearMonth, format_turn, turn_to_ym
 from simcore.kernel.fastcopy import replace
@@ -427,13 +429,25 @@ def payroll[S: HiringHolder, E, L](
 # --- Phase 8: morale, resignations, tag reveals ----------------------------------------------
 
 
-def hours_ratio(work: WorkMonth | None, target_hours: int) -> float | None:
-    """Hours this month at an annual rate, over the level's target (hours a year). Unpaid
-    hours count only as far as the entity credits them. None without a month of work, or
-    with no target."""
+def area_worked_tenths(work: WorkMonth) -> int:
+    """The default reading of whose hours count (PT's): hours booked to areas
+    (`WorkMonth.area_tenths`), less unpaid hours (`pro_bono_tenths`), plus the unpaid hours
+    the entity credits (`credited_tenths`). Hours in `other_tenths` never count, so a game
+    that books its people's time there sees zero hours and the idle penalty unless it books
+    them to areas or gives its context a `WorkedHoursRule` (0.5)."""
+    return sum(t for _, t in work.area_tenths) - work.pro_bono_tenths + work.credited_tenths
+
+
+def hours_ratio(
+    work: WorkMonth | None, target_hours: int, *, worked_tenths: int | None = None
+) -> float | None:
+    """Hours this month at an annual rate, over the level's target (hours a year). The hours
+    are `worked_tenths` when given (a context's `WorkedHoursRule`), else
+    `area_worked_tenths(work)`: area hours, with unpaid hours counted only as far as the
+    entity credits them. None without a month of work, or with no target."""
     if work is None or target_hours <= 0:
         return None
-    worked = sum(t for _, t in work.area_tenths) - work.pro_bono_tenths + work.credited_tenths
+    worked = area_worked_tenths(work) if worked_tenths is None else worked_tenths
     return worked * MONTHS_PER_YEAR / (target_hours * TENTHS_PER_HOUR)
 
 
@@ -441,12 +455,16 @@ def morale_terms[S: HiringHolder, E, L](
     state: S, ctx: Ctx[S, E, L], e: Employment, person: Person, work: WorkMonth | None
 ) -> float:
     """Pay + interesting work + hours + prospects (TST 9), then the game's extra terms, added
-    in order."""
+    in order. The hours are the context's `worked_tenths` if it has one (0.5), else
+    `area_worked_tenths`."""
     cfg = ctx.morale
+    worked = (
+        ctx.worked_tenths(work) if work is not None and isinstance(ctx, WorkedHoursRule) else None
+    )
     total = (
         pay_term(e.salary_cents, ctx.market_pay(state, e.entity_id, person), cfg)
         + interest_term(ctx.favoured_interests(person), cfg)
-        + hours_term(hours_ratio(work, ctx.hours_target(person)), cfg)
+        + hours_term(hours_ratio(work, ctx.hours_target(person), worked_tenths=worked), cfg)
         + prospects_term(person.level, ctx.has_sponsor(state, person.id), cfg)
     )
     for term in ctx.extra_morale_terms(state, e, person, work):
@@ -507,7 +525,12 @@ def morale_and_departures[S: HiringHolder, E, L](
             continue
         state = with_employment(
             state,
-            replace(employment, status="notice", end_turn=state.turn + 1, end_reason="resigned"),
+            replace(
+                employment,
+                status="notice",
+                end_turn=state.turn + 1,
+                end_reason=ctx.text.resign_reason,
+            ),
         )
         logs.append(
             _log(
@@ -602,6 +625,39 @@ def expire_candidates[S: HiringHolder](state: S) -> S:
         and state.pending_offer_for(c.person_id) is None
     ]
     return with_candidates(state, expired)
+
+
+def retire_unhired[S: HiringHolder](state: S, *, after_months: int) -> tuple[S, tuple[int, ...]]:
+    """0.5, opt-in (PL-M1b's follow-up): recruits who were never hired leave the state
+    `after_months` months after they left the pool. A game that never calls this keeps every
+    record, as 0.4 did, so no result moves until it does.
+
+    A person is retired when their candidate record is `expired` with `resolved_turn +
+    after_months <= turn`, no offer was ever made to them (any status), and they hold no
+    employment (any status). Their person, candidate, person state and reveals go
+    (`without_people`). The person with the highest id is always kept, so the holder's
+    max + 1 ids are never reused (SC-0002). No stream is drawn. Returns the new state and the
+    retired ids, ascending, so the game can drop its own rows of them."""
+    if after_months < 0:
+        raise ValueError(f"after_months must be >= 0, got {after_months}")
+    if not state.candidates:
+        return state, ()
+    offered = {o.candidate_id for o in state.offers}
+    employed = {e.person_id for e in state.employments}
+    top = max((p.id for p in state.people), default=None)
+    retired = tuple(
+        sorted(
+            c.person_id
+            for c in state.candidates
+            if c.status == "expired"
+            and c.resolved_turn is not None
+            and c.resolved_turn + after_months <= state.turn
+            and c.person_id not in offered
+            and c.person_id not in employed
+            and c.person_id != top
+        )
+    )
+    return without_people(state, retired), retired
 
 
 def ask_cents[S: HiringHolder, E, L](
@@ -823,7 +879,9 @@ def reset_energy[S: HiringHolder](state: S, energy_per_month: int) -> S:
 
 def starting_pay[S: HiringHolder, E, L](state: S, ctx: Ctx[S, E, L]) -> S:
     """At a new game: every employment's salary at the entity's starting pay for the person,
-    morale at its start for everyone but founding members, and the founder's energy."""
+    morale at its start for everyone but founding members, and the founder's energy if the
+    game tracks energy (0.5: a context whose `energy_per_month` is 0 tracks none, and its
+    founders get no energy record)."""
     for e in state.employments:
         person = state.person(e.person_id)
         salary = ctx.starting_salary(state, e.entity_id, person)
@@ -834,4 +892,6 @@ def starting_pay[S: HiringHolder, E, L](state: S, ctx: Ctx[S, E, L]) -> S:
         if not p.founding_member
     ]
     state = with_person_states(state, morale)
+    if ctx.energy_per_month <= 0:
+        return state
     return reset_energy(state, ctx.energy_per_month)

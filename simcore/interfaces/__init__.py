@@ -1,7 +1,8 @@
 """The extension points a game implements (plan 2.1 and 2.4 item 5; SC-0006).
 
-0.x interfaces: changeable in a minor release until the third game's PL-M3a milestone runs
-on them, then frozen at 1.0. Each is exercised by all three fixture consumers in tests.
+0.x interfaces: changeable in a minor release until they freeze at 1.0, after the third
+game's PL-M7 gives `EffectType` a third consumer (SC-0019, Reece 2026-12-03; was PL-M3a).
+Each is exercised by all three fixture consumers in tests.
 
 - `KpiProvider`: named month-end numbers per entity; `build_snapshot` merges providers.
   `LedgerKpiProvider` (0.4) reads the month's closing balances as well (the ledger is not
@@ -9,8 +10,10 @@ on them, then frozen at 1.0. Each is exercised by all three fixture consumers in
 - `EffectType`: a named, validated and clamped change to state (event choices, case
   outcomes, LLM proposals all go through one, so nothing untrusted writes state).
 - `AreaRule`: an automated area an owner runs each month at a quality the machinery draws
-  from a stream the game passes in (PT's automation areas).
-- `WorkSource`: the work an entity can take on this month, as sorted items.
+  from a stream the game passes in (PT's automation areas). 0.5: `run_areas(..., data=...)`
+  hands the game's data to every rule on `AreaContext.data`.
+- `WorkSource`: the items of value an entity takes in this month (PT's fees for work,
+  PL's area tax, TST's contracts), as sorted items.
 - `Hooks`: a named single provider for a cross-system call (PT's `delegate_hiring`).
 """
 
@@ -180,10 +183,18 @@ def clamp_param(effect: Effect, name: str, low: float, high: float) -> Effect:
 
 @dataclass(frozen=True, slots=True)
 class AreaContext:
+    """One owned area's month as a rule sees it.
+
+    `data` (0.5) is whatever the game passed to `run_areas(..., data=...)`: its loaded data
+    or balance section, typed by the rule (`cast` or `isinstance`). It is None when the game
+    passed none. A rule may still close over its data in its constructor instead, as
+    `WorkSource` implementations do (PL-M3a's interface report, note 2); both are supported."""
+
     state: CoreState
     entity_id: int
     turn: int
     quality: float  # the owner's month, 0..1, drawn by the machinery
+    data: object = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -208,11 +219,13 @@ def run_areas(
     stream: str,
     *,
     spread: float,
+    data: object = None,
 ) -> AreaOutcome:
     """Each owned area's month, in (area key, entity id) order. The owner's quality is their
     skill share (0..1, from `owners`) plus normal noise of sd `spread`, clamped to 0..1, drawn
     from the game's `stream` keyed (area index, entity id) so no area's draw depends on
-    another's (PT's `auto_quality` keying)."""
+    another's (PT's `auto_quality` keying). `data` reaches each rule as `AreaContext.data`
+    (0.5); it is not read by the machinery and draws nothing."""
     by_key = sorted(rules, key=lambda r: r.key)
     entries: list[LedgerEntry] = []
     logs: list[LogItem] = []
@@ -222,7 +235,7 @@ def run_areas(
                 continue
             gen = rng.stream(state.turn, stream, index, eid)
             q = min(max(skill + float(gen.normal(0.0, spread)), 0.0), 1.0)
-            out = rule.month(AreaContext(state, eid, state.turn, q))
+            out = rule.month(AreaContext(state, eid, state.turn, q, data))
             state = out.state
             entries.extend(out.entries)
             logs.extend(out.log)
@@ -234,14 +247,21 @@ def run_areas(
 
 @dataclass(frozen=True, slots=True)
 class WorkItem:
+    """One item of value an entity takes in this month: fees for work (PT), an area's
+    tax (PL), a contract's revenue (TST). `units` is the source's own measure of the item
+    (tenths of an hour, shifts, loads), or 1 for an item that has none, such as a tax."""
+
     source: str
     key: int  # the item's id within its source
-    units: int  # tenths of an hour, shifts, loads: the source's unit, an integer
+    units: int  # the source's unit, an integer; 1 when the item has no measure
     value_cents: int
 
 
 @runtime_checkable
 class WorkSource(Protocol):
+    """A source of the items of value an entity takes in this month (fees, tax,
+    contracts), by entity. A source that needs the game's data takes it in its constructor."""
+
     key: str
 
     def work(self, state: CoreState, entity_id: int) -> Iterable[WorkItem]: ...

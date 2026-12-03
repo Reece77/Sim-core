@@ -16,8 +16,11 @@ from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
 from alembic.script import ScriptDirectory
+from alembic.script.revision import ResolutionError
+from alembic.util import CommandError
 from sqlalchemy import text
 
+from simcore.kernel.errors import SaveTooNewError
 from simcore_db.backup import SAVE_SUFFIX, pre_migration_backup
 from simcore_db.session import DEFAULT_SYNC_ENV, make_engine
 
@@ -46,6 +49,13 @@ class Migrator:
         cfg = Config()
         cfg.set_main_option("script_location", str(self.migrations_dir))
         return cfg
+
+    def _known(self, revision: str) -> bool:
+        """Whether this build's migrations folder has `revision`."""
+        try:
+            return ScriptDirectory.from_config(self._config()).get_revision(revision) is not None
+        except (CommandError, ResolutionError):
+            return False
 
     def head_revision(self) -> str:
         if self._head is None:
@@ -127,13 +137,22 @@ class Migrator:
             engine.dispose()
 
     def ensure_current(self, save_path: Path) -> Path | None:
-        """Upgrade an existing save to head, backing it up first. Returns the backup."""
+        """Upgrade an existing save to head, backing it up first. Returns the backup.
+
+        0.5: a save at a revision this build's migrations do not know was made by a newer
+        build; `SaveTooNewError` is raised before any backup or upgrade, so the save is left
+        untouched (TST M57r-B)."""
         if self._key(save_path) in self._at_head:
             return None
         current = self.current_revision(save_path)
         if current == self.head_revision():
             self._at_head.add(self._key(save_path))
             return None
+        if current is not None and not self._known(current):
+            raise SaveTooNewError(
+                f"{save_path.name.split('.')[0]} was made by a newer version of the game: "
+                "update the game to open it"
+            )
         backup = pre_migration_backup(
             save_path, self._current_turn(save_path), current, suffix=self.suffix
         )

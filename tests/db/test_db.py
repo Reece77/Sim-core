@@ -127,3 +127,19 @@ def test_render_items_takes_a_games_own_templates_and_keeps_the_players_items() 
     ]
     assert out[1].item.link_kind == "person" and out[1].item.link_id == 9
     assert all(r.template == "hired" for r in out)
+
+
+def test_a_save_from_a_newer_build_is_refused_and_left_untouched(save: Path) -> None:
+    """0.5 (TST M57r-B): an unknown revision raises SaveTooNewError before any backup."""
+    from simcore.kernel.errors import SaveTooNewError
+
+    with make_engine(save).connect() as conn:
+        conn.execute(text("UPDATE alembic_version SET version_num = 'ffff_from_the_future'"))
+        conn.commit()
+    before = save.read_bytes()
+    m = Migrator(MIGRATIONS, suffix=SUFFIX)
+    with pytest.raises(SaveTooNewError, match="newer version") as err:
+        m.ensure_current(save)
+    assert err.value.code == "save_too_new"
+    assert save.read_bytes() == before
+    assert sorted(p.name for p in save.parent.iterdir()) == [save.name]

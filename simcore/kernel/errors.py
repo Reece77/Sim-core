@@ -43,6 +43,13 @@ class InvalidMoneyError(SimError):
     code = "invalid_money"
 
 
+class SaveTooNewError(SimError):
+    """A save made by a newer build than this one (its revision is unknown here); it is left
+    untouched (0.5; TST M57r-B, review 10 item 34)."""
+
+    code = "save_too_new"
+
+
 class InvalidDateError(SimError):
     code = "invalid_date"
 

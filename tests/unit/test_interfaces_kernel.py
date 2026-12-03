@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
+from hypothesis import given, settings
+from hypothesis import strategies as st
 from pydantic import BaseModel
 
 from simcore.data import DataRegistry
@@ -26,13 +29,16 @@ from simcore.kernel.errors import (
     InvalidDataError,
     InvalidDateError,
     InvalidEffectError,
+    InvalidMoneyError,
     RegistryError,
 )
 from simcore.kernel.log import inbox_item
+from simcore.kernel.money import ceil_div, exact, times, times_over
 from simcore.kernel.rng import RngFactory, StreamTable
 from simcore.kernel.scale import clamp_attr
 from simcore.state import CoreState, SaveMeta, SubStateRegistry, SubStateSpec
-from simcore_testing.money_guard import scan
+from simcore_testing.money_guard import ALIASES, REVIEW_10_ALIASES, WIDE_ALIASES, scan
+from simcore_testing.purity import find_violations, scan_package
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -190,3 +196,69 @@ def test_the_money_scan_catches_floats(tmp_path: Path) -> None:
         encoding="utf-8",
     )
     assert [h.line for h in scan(pkg)] == [2, 3]
+
+
+# --- 0.5: issue #2 (TST M56/M57r) -------------------------------------------------------------
+
+
+def test_times_over_rounds_once_and_ceil_div_rounds_up() -> None:
+    assert times_over(1_000, 12, 0.05) == round(Fraction(1_000) * Fraction("0.05") / 12)
+    assert times_over(250, 12, 0.07, 2) == 3  # 35 / 12 = 2.916..., one rounding
+    assert times_over(7, 2) == 4 and times_over(5, 2) == 2  # half to even
+    assert times_over(1_200, 12, Fraction(1, 3)) == 33
+    assert times_over(100, 1, 0.15) == times(100, 0.15)
+    assert ceil_div(7, 2) == 4 and ceil_div(-7, 2) == -3 and ceil_div(6, 3) == 2
+    with pytest.raises(InvalidMoneyError):
+        times_over(1, 0, 0.5)
+    with pytest.raises(InvalidMoneyError):
+        ceil_div(1, 0)
+
+
+@settings(max_examples=200, deadline=None)
+@given(
+    amount=st.integers(-(10**12), 10**12),
+    divisor=st.integers(1, 1_000),
+    rates=st.lists(
+        st.one_of(
+            st.integers(-50, 50),
+            st.floats(-100, 100, allow_nan=False, allow_infinity=False),
+        ),
+        max_size=3,
+    ),
+)
+def test_times_over_is_the_exact_rational_rounded_once(
+    amount: int, divisor: int, rates: list[float | int]
+) -> None:
+    product = Fraction(amount)
+    for r in rates:
+        product *= exact(r)
+    assert times_over(amount, divisor, *rates) == round(product / divisor)
+
+
+def test_the_purity_scan_takes_an_allow_list(tmp_path: Path) -> None:
+    pkg = tmp_path / "sim"
+    pkg.mkdir()
+    module = pkg / "memo.py"
+    module.write_text(
+        "import threading\nfrom threading import Lock\nimport time\nopen('x')\n", encoding="utf-8"
+    )
+    assert len(find_violations(module, tmp_path)) == 4
+    allowed = find_violations(module, tmp_path, allowed=("threading",))
+    assert allowed == ["memo.py:3: imports time", "memo.py:4: calls open()"]
+    assert scan_package(pkg, allowed=("threading",)) == allowed
+
+
+def test_the_money_scan_takes_tsts_wider_aliases(tmp_path: Path) -> None:
+    assert len(REVIEW_10_ALIASES) == 17 and WIDE_ALIASES == ALIASES | REVIEW_10_ALIASES
+    pkg = tmp_path / "sim"
+    pkg.mkdir()
+    (pkg / "x.py").write_text(
+        "def f(price: int, loan: int, rate: float) -> None:\n"
+        "    a = price * 0.15\n"
+        "    b = loan / 12\n"
+        "    c = times_over(loan, 12, rate)\n"
+        "    d = round_half_even(price * 3, 2)\n",
+        encoding="utf-8",
+    )
+    assert scan(pkg) == []  # sim-core's default aliases: unchanged for games that keep them
+    assert [h.line for h in scan(pkg, aliases=WIDE_ALIASES)] == [2, 3]
