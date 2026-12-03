@@ -27,7 +27,15 @@ Plaza's PL-M1b and PL-M3a reports and TST's requests in Reece77/Sim-core#2. A mi
 
 ### Downstream (the exit test)
 
-DOWNSTREAM_TABLE
+Each consumer at its current `main`, with the 0.5.0 candidate installed in place of its pin, in CI (run `47190685537`); Partner Track and Plaza also locally, with the same results:
+
+| Consumer (pin) | `main` | Golden snapshots | State cache | Other gates |
+| --- | --- | --- | --- | --- |
+| Partner Track (v0.4.0) | `52353a9` (PT-M21) | unchanged | nine runs unchanged | `test_core_adoption.py` (less the no-copy guard family, SC-0019 decision 12) and `test_core_cases.py` pass |
+| Tech Startup Tycoon (v0.3.0) | `b6e86ef` | unchanged | M30's nine 360-month runs unchanged | stream corpus and M56's core tests pass (less the two no-copy checks) |
+| Plaza (v0.4.1) | `d579dbf` (PL-M3a) | unchanged, twice | unchanged, twice | stream tests pass |
+
+Plaza was also run locally with 0.5's options adopted (`HiringText(resign_reason="deserted")` in place of its `_desertions` rename, and no energy-record strip after `starting_pay`): golden snapshots, the state cache, the stream tests and every unit test pass unchanged. No Plaza file was committed.
 
 ### Not in this release
 
