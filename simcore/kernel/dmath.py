@@ -210,3 +210,100 @@ def normal_inv_cdf(p: float) -> float:
         r -= 5.0
         x = _poly(_E, r) / _poly(_F, r)
     return -x if q < 0.0 else x
+
+
+# --- 0.6.0 (SC-0020): the functions numpy's normal and Poisson take from the C library ----------
+# `ExactGenerator` (simcore.kernel.exact) calls these in place of the platform's `log1p`, `exp`,
+# `log` and numpy's own log-gamma. They are recorded under the corpus key `dmath_exact`; the
+# functions above and their `dmath` digest are unchanged.
+
+_EXACT: Final = Context(prec=1200, rounding=ROUND_HALF_EVEN, Emax=10**6, Emin=-(10**6))
+# 1200 digits hold 1 + x exactly for every double x (at most 1,076 significant decimal digits).
+
+
+def log1p_uncached(x: float) -> float:
+    """`log1p` without the memo, for draws whose inputs never repeat (the normal's tail)."""
+    if not math.isfinite(x) or x <= -1.0 or x == 0.0:
+        return math.log1p(x)  # inf, nan, ValueError at x <= -1, and 0 or -0 itself
+    return _float(_CTX.ln(_EXACT.add(Decimal(1), Decimal(x))))
+
+
+@lru_cache(maxsize=_CACHE)
+def log1p(x: float) -> float:
+    """ln(1 + x), correctly rounded: 1 + x is formed exactly, so a tiny x keeps every digit."""
+    return log1p_uncached(x)
+
+
+def exp_uncached(x: float) -> float:
+    """`exp` without the memo, for draws whose inputs never repeat (the normal's wedges)."""
+    if not math.isfinite(x) or x > _EXP_MAX:
+        return math.exp(x)
+    return _float(_CTX.exp(Decimal(x)))
+
+
+def log_uncached(x: float) -> float:
+    """`log` without the memo, for draws whose inputs never repeat (the Poisson's test)."""
+    if not math.isfinite(x) or x <= 0:
+        return math.log(x)
+    return _float(_CTX.ln(Decimal(x)))
+
+
+_STIRLING_FROM: Final = 60  # tunable-exempt: lgamma shifts x up to here before Stirling's series
+_STIRLING_TERMS: Final = 30  # tunable-exempt: B2..B60, error below 1e-70 from x = 60
+_HALF_LN_TWO_PI: Final = _WIDE.multiply(Decimal("0.5"), _WIDE.ln(_TWO_PI))
+
+
+def _bernoulli(count: int) -> tuple[Decimal, ...]:
+    """B2, B4, ..., B(2 count), exactly (Akiyama-Tanigawa), as WIDE decimals."""
+    from fractions import Fraction
+
+    n_max = 2 * count
+    a = [Fraction(0)] * (n_max + 1)
+    out: list[Fraction] = []
+    for m in range(n_max + 1):
+        a[m] = Fraction(1, m + 1)
+        for j in range(m, 0, -1):
+            a[j - 1] = j * (a[j - 1] - a[j])
+        if m >= 2 and m % 2 == 0:
+            out.append(a[0])
+    return tuple(_WIDE.divide(Decimal(b.numerator), Decimal(b.denominator)) for b in out)
+
+
+_BERNOULLI: Final = _bernoulli(_STIRLING_TERMS)
+
+
+@lru_cache(maxsize=_CACHE)
+def lgamma(x: float) -> float:
+    """ln(Gamma(x)) for x > 0, correctly rounded. Below 60 the recurrence lifts x
+    (ln Gamma(x) = ln Gamma(x + n) - ln(x (x + 1) ... (x + n - 1))); from there Stirling's series
+    with 30 Bernoulli terms. lgamma(1) and lgamma(2) are 0 exactly. inf and nan follow IEEE;
+    x <= 0 raises ValueError (numpy's Poisson never asks for it)."""
+    if math.isnan(x) or x == math.inf:
+        return math.lgamma(x)
+    if x <= 0:
+        raise ValueError("math domain error")
+    if x in (1.0, 2.0):
+        return 0.0
+    z = Decimal(x)
+    shift = Decimal(0)
+    if z < _STIRLING_FROM:
+        prod = Decimal(1)
+        while z < _STIRLING_FROM:
+            prod = _WIDE.multiply(prod, z)
+            z = _WIDE.add(z, 1)
+        shift = _WIDE.ln(prod)
+    # (z - 1/2) ln z - z + ln(2 pi) / 2 + sum B2k / (2k (2k - 1) z^(2k - 1))
+    total = _WIDE.add(
+        _WIDE.subtract(_WIDE.multiply(_WIDE.subtract(z, Decimal("0.5")), _WIDE.ln(z)), z),
+        _HALF_LN_TWO_PI,
+    )
+    inv = _WIDE.divide(1, z)
+    inv_sq = _WIDE.multiply(inv, inv)
+    power = inv
+    for k, b in enumerate(_BERNOULLI, start=1):
+        term = _WIDE.divide(_WIDE.multiply(b, power), (2 * k) * (2 * k - 1))
+        total = _WIDE.add(total, term)
+        if term.is_zero() or abs(term) < abs(total).scaleb(-(PREC + 25)):
+            break
+        power = _WIDE.multiply(power, inv_sq)
+    return _float(_CTX.plus(_WIDE.subtract(total, shift)))

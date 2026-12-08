@@ -2,6 +2,49 @@
 
 Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011).
 
+## [0.6.0] - 2026-12-08 (SC-0020: platform-exact draws)
+
+TST M67r-A's decision 19: numpy's normal and Poisson call the platform's C library (`log1p`, `exp`, `log`, numpy's log-gamma) on rare paths, and MSVC and glibc round those differently, so one seed gave TST different games on Linux and Windows. A minor release: new interfaces. **No consumer's results move unless it opts in:** the default generator is numpy's own, the derivation and every stream id are unchanged, `tests/determinism/` is unchanged apart from the new `exact_corpus.json` and the `dmath_exact` key of `corpus.json`, every fixture consumer's golden files are unchanged, and the downstream jobs ran Partner Track, Tech Startup Tycoon and Plaza at their pinned `main` with the candidate: golden snapshots, state caches and determinism unchanged (run `48078691819`). A game that opts in moves only at draws where its platform's C library was not correctly rounded. Nothing is lifted: the automation, founder and family lift (brief part B) moves to 0.7 (SC-0020).
+
+### Added
+
+- `RngFactory(seed, table, exact=False)`, `RngFactory.exact` and `RngFactory.generator_type`; `derive(..., exact=False)` and `derive_bits` (the derivation's `PCG64`).
+- `simcore.kernel.exact.ExactGenerator`: numpy's `Generator` on the same bit generator with `standard_normal`, `normal` and `poisson` replayed from numpy 2.5 on the same words, with `dmath` in place of the C library (tail, wedges, both Poisson regimes); `MathKit`, `EXACT_MATH`, `POISSON_LAM_MAX`. numpy's ziggurat tables in `simcore.kernel._ziggurat`, with numpy's BSD-3 notice.
+- `dmath.log1p`, `dmath.lgamma` (correctly rounded), and `log1p_uncached`, `exp_uncached`, `log_uncached` for draws whose inputs never repeat.
+- `simcore_testing.draw_guard`: `check_draws`, `LIBM_METHODS`, `EXACT_METHODS`, `BUILDERS`. A game turns it on when it opts in.
+- `tests/determinism/exact_corpus.json` (315 tail-heavy streams: 4,725,000 array normals, 1,139 tail draws, 31,577 wedge rejections) and `corpus.json`'s `dmath_exact` key, each recorded once; `tools/corpus.py --write-exact` and `--write-dmath-exact` refuse to re-record.
+- Tests: the replay on the C library equals numpy on 10^7 normals and 10^6 Poisson draws with the same state after; dmath moves only draws where a C-library value was misrounded, found independently (`tests/exact/`); Hypothesis properties; unit tests of the factory, numpy's interface and errors, `log1p` and `lgamma` against exact references, and the guard.
+- CI: `determinism (Windows)`, required by `release`, and `determinism (macOS, informational)`. Both pass the exact corpus and `dmath_exact`. The 0.1.0 `streams` digest holds glibc's rounding of numpy's own normal (one of its 15 tail draws is misrounded there) and never matches another platform: it stays strict on Linux and is shown, not required, on Windows (SC-0020 decision 8, Reece 2026-12-08).
+- `tools/bench_exact.py`.
+
+### Timings (`tools/bench_exact.py`; one Xeon core at 2.1 GHz, best of five)
+
+| Call | numpy | ExactGenerator | ratio |
+| --- | ---: | ---: | ---: |
+| `standard_normal()` | 0.42 us | 0.97 us | 2.3x |
+| `normal(10, 2.5)` | 0.49 us | 1.58 us | 3.2x |
+| `standard_normal(size=10)` | 0.71 us | 9.97 us | 14.0x |
+| `standard_normal(size=1_000)` | 12.14 us | 327.82 us | 27.0x |
+| `standard_normal(size=1_000_000)` | 11.47 ms | 329.77 ms | 28.8x |
+| `poisson(3)` | 0.38 us | 1.44 us | 3.8x |
+| `poisson(25)` | 0.33 us | 44.16 us | 134.5x |
+| `poisson(1e4)` | 0.43 us | 18.81 us | 43.7x |
+| `poisson(25, size=1_000)` | 43.63 us | 43879.16 us | 1005.7x |
+
+The full replay is kept (SC-0020 decision 5): with `exact=True`, TST's runnable turn-time guards stay within budget (7 of 9; the 2069 and 2100 save guards need an hour's save each and were not built): 782 ms a month with 236 products, 950 ms a month integrating the largest allowed acquisition.
+
+### TST adoption probe (TST `m67r-a` `5d65a32`, `exact=True`)
+
+- TST's `determinism` workflow (M30's three strategies on seeds 1-3 for 120 months, its custom game and `poisson/42`), replayed in sim-core's temporary probe workflow: Linux and Windows `compare` **identical on all ten runs**, `full_integrator/2` included (run `48075613082`).
+- Golden snapshots: **0 of 10 seeds move** (24 months each).
+- M30's state cache: **1 of 9 runs moves**, `full_integrator/2`, from **turn 97** (the tail draw of decision 19); the other eight are unchanged over 360 months.
+- TST's sim package passes the draw guard.
+
+### Not in this release
+
+- Part B, the lift of Partner Track's `automation/`, `founder/` and `family/` (6,496 lines; 17 of 30 modules read PT's `GameState`; 841 game-noun hits): moved to 0.7 (Reece, 2026-12-08), to be shaped with Plaza's PL-M17/M18 as the second caller (SC-0020). `LIFTED` gains `("0.6.0", ())`.
+- An exact `beta` (Partner Track's two claim draws): when PT opts in.
+
 ## [0.5.0] - 2026-12-03 (SC-0019: the games' reports; Sim-core#2)
 
 Plaza's PL-M1b and PL-M3a reports and TST's requests in Reece77/Sim-core#2. A minor release: interfaces are added and widen backwards-compatibly (SC-0011). **No consumer's results move:** no protocol gains a required member, every new behaviour is a default that equals 0.4's or an opt-in, no stream is added, every fixture consumer's golden files and `tests/determinism/` are unchanged, and the downstream job runs Partner Track, Tech Startup Tycoon and Plaza at their current `main` with golden snapshots and state caches unchanged (below). Nothing is lifted.
