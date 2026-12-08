@@ -53,8 +53,8 @@ jobs:
       - run: make golden-twice
 
   # SC-0020: the platform-exact draws. Both corpora (the 0.1.0 corpus with its dmath_exact key,
-  # and exact_corpus.json) and ExactGenerator's own tests must give Linux's bits on Windows. No
-  # make on the runner: the same pytest command, through uv, in PowerShell.
+  # and exact_corpus.json) and ExactGenerator's own tests must give Linux's bits on Windows, less
+  # the 0.1.0 `streams` digest (decision 8, below). No make on the runner: pytest through uv.
   determinism-windows:
     name: determinism (Windows)
     runs-on: windows-latest
@@ -68,7 +68,18 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: uv run pytest -q -p no:cacheprovider tests/determinism tests/unit/test_exact_rng.py tests/property/test_exact.py
+      - name: The exact corpus, dmath_exact, money, dmath and both games' stream tables, strictly
+        run: >-
+          uv run pytest -q -p no:cacheprovider tests/determinism tests/unit/test_exact_rng.py
+          tests/property/test_exact.py
+          --deselect tests/determinism/test_corpus.py::test_stream_corpus_is_unchanged
+      # SC-0020 decision 8 (Reece, 2026-12-08): the 0.1.0 corpus's `streams` digest records numpy's
+      # default normal, whose tail calls glibc's log1p; one of its 15 tail draws is an input glibc
+      # misrounds, so the digest holds glibc's rounding and never matches another C library. It is
+      # never re-recorded, stays strict on Linux, and is run here only to show its result.
+      - name: The 0.1.0 corpus's streams digest (glibc's numpy normal; expected to differ)
+        continue-on-error: true
+        run: uv run pytest -q -p no:cacheprovider tests/determinism/test_corpus.py::test_stream_corpus_is_unchanged
 
   # macOS (arm64), recorded but not required: the brief asks for it only if cheap (SC-0020).
   determinism-macos:
@@ -85,7 +96,18 @@ jobs:
         with:
           enable-cache: true
       - run: uv sync --locked
-      - run: uv run pytest -q -p no:cacheprovider tests/determinism tests/unit/test_exact_rng.py tests/property/test_exact.py
+      - name: The exact corpus, dmath_exact, money, dmath and both games' stream tables, strictly
+        run: >-
+          uv run pytest -q -p no:cacheprovider tests/determinism tests/unit/test_exact_rng.py
+          tests/property/test_exact.py
+          --deselect tests/determinism/test_corpus.py::test_stream_corpus_is_unchanged
+      # SC-0020 decision 8 (Reece, 2026-12-08): the 0.1.0 corpus's `streams` digest records numpy's
+      # default normal, whose tail calls glibc's log1p; one of its 15 tail draws is an input glibc
+      # misrounds, so the digest holds glibc's rounding and never matches another C library. It is
+      # never re-recorded, stays strict on Linux, and is run here only to show its result.
+      - name: The 0.1.0 corpus's streams digest (glibc's numpy normal; expected to differ)
+        continue-on-error: true
+        run: uv run pytest -q -p no:cacheprovider tests/determinism/test_corpus.py::test_stream_corpus_is_unchanged
 
   # One job per consumer, in parallel. Each installs the consumer's locked environment, then
   # this candidate over its sim-core pin, and runs only result tests (SC-0018 decision 1).
