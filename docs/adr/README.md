@@ -25,6 +25,7 @@ Each ADR records one decision agents must not re-decide. To change one, write a 
 | [SC-0017](SC-0017-org-seats-authority-pitches.md) | 0.4: org's phases and actions; seats as data, authority as registered acts, pitches and reports | Accepted |
 | [SC-0018](SC-0018-release-gates-on-results.md) | A release gates on consumers' results, not their adoption; no-copy guards run in each consumer at its pin, against `simcore._lifted` (amends SC-0010 4) | Accepted |
 | [SC-0019](SC-0019-the-games-reports-0-5.md) | 0.5: the games' reports (hiring's end reason, energy, actor, retirement, worked hours; area data; work docstrings); Sim-core#2; the 1.0 freeze after PL-M7 (amends SC-0011 1) | Accepted |
+| [SC-0020](SC-0020-platform-exact-draws-0-6.md) | 0.6: platform-exact draws (`RngFactory(..., exact=True)`, `ExactGenerator`, `dmath.log1p`/`lgamma`, the draw guard, the exact corpus, the Windows job); the 0.1.0 streams digest is glibc's; the automation, founder and family lift moves to 0.7 | Accepted |
 
 ## Inherited (they apply here as written)
 

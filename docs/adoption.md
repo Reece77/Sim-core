@@ -91,6 +91,13 @@ What 0.3 adds and what each game changes to take it. No consumer's results move.
 
 - Nothing changes. A single-currency game need not import `simcore.kernel.currency`.
 
+## 0.6 (SC-0020: platform-exact draws)
+
+- **All games:** upgrading changes nothing: the default `RngFactory` hands out numpy's `Generator`, and the derivation is unchanged. To opt in, construct `RngFactory(seed, TABLE, exact=True)`; a game that overrides `stream` (TST) wraps its `PCG64` with `self.generator_type(...)` instead of `np.random.Generator(...)`. Every `standard_normal`, `normal` and `poisson` draw is then platform-exact, and results move only at draws where the platform's C library was not correctly rounded. Re-record golden snapshots and state caches once, with this release as the reason, and turn on `simcore_testing.draw_guard.check_draws` over the sim package (allow reviewed lines with `allowed=`): it bans numpy's other distributions, which still call the C library, and generators built outside the factory.
+- **TST** (M67r-A's resumption): jump the pin from v0.3.0 to v0.6.0 (0.4 and 0.5 move none of its results; the downstream job runs its `main` on each); `exact=True` and `generator_type` in `tst/sim/rng.py` (the two edits of `tools/probe/tst_exact.py` at 0.6.0); its M35a guard extended with `check_draws`, which its sim package already passes. The probe's moves: none of the ten golden seeds, one of M30's nine runs (`full_integrator/2`, from turn 97). Optional and separate: delete `money_ext`'s `times_over`/`ceil_div` and its own guards in favour of 0.5's.
+- **Partner Track:** nothing to change. Before opting in it needs an exact `beta` for `risk/claims.py`'s two draws (the guard bans `beta`). The automation, founder and family lift is not in 0.6 (SC-0020): PT keeps its packages.
+- **Plaza:** nothing to change; it calls only `normal`, `random` and `integers`, so it can opt in whenever it chooses.
+
 ## 0.5 (SC-0019: the games' reports; Sim-core#2)
 
 Nothing is required: every change is additive or opt-in, and each game's golden snapshots and state cache pass unchanged on 0.5.0 as its `main` stands (CHANGELOG, "Downstream"). Pin `v0.5.0` to take what follows. Interfaces stay changeable until 1.0, which now follows Plaza's PL-M7 (Reece, 2026-12-03).

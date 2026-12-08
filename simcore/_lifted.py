@@ -66,6 +66,7 @@ LIFTED: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
     ),
     ("0.4.1", ()),  # the three-consumer downstream job: no code lifted
     ("0.5.0", ()),  # the games' reports: interfaces widened, nothing lifted (SC-0019)
+    ("0.6.0", ()),  # platform-exact draws; the automation lift moves to 0.7 (SC-0020)
 )
 
 
