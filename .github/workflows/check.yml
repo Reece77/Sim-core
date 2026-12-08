@@ -52,6 +52,41 @@ jobs:
       - run: uv sync --locked
       - run: make golden-twice
 
+  # SC-0020: the platform-exact draws. Both corpora (the 0.1.0 corpus with its dmath_exact key,
+  # and exact_corpus.json) and ExactGenerator's own tests must give Linux's bits on Windows. No
+  # make on the runner: the same pytest command, through uv, in PowerShell.
+  determinism-windows:
+    name: determinism (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest -q -p no:cacheprovider tests/determinism tests/unit/test_exact_rng.py tests/property/test_exact.py
+
+  # macOS (arm64), recorded but not required: the brief asks for it only if cheap (SC-0020).
+  determinism-macos:
+    name: determinism (macOS, informational)
+    runs-on: macos-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run pytest -q -p no:cacheprovider tests/determinism tests/unit/test_exact_rng.py tests/property/test_exact.py
+
   # One job per consumer, in parallel. Each installs the consumer's locked environment, then
   # this candidate over its sim-core pin, and runs only result tests (SC-0018 decision 1).
   downstream-pt:
@@ -162,7 +197,7 @@ jobs:
           uv run --no-sync pytest -q -p no:cacheprovider tests/golden tests/unit/test_state_cache.py tests/unit/test_streams.py
 
   release:
-    needs: [check, determinism, downstream-pt, downstream-tst, downstream-plaza]
+    needs: [check, determinism, determinism-windows, downstream-pt, downstream-tst, downstream-plaza]
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 5

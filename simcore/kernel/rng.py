@@ -27,6 +27,7 @@ from simcore.kernel.errors import (
     StreamRegistrationError,
     UnknownStreamError,
 )
+from simcore.kernel.exact import ExactGenerator
 
 MAX_SEED: Final = 2**64 - 1
 # ADR-0024: a turn before a game's turn 0 enters the seed sequence as NEGATIVE_TURN_BASE +
@@ -158,12 +159,21 @@ def check_seed(master_seed: int) -> int:
     return master_seed
 
 
-def derive(master_seed: int, turn: int, stream_id: int, *key: int) -> np.random.Generator:
-    """The derivation itself, by stream id (the determinism corpus reads every id 1-299)."""
+def derive_bits(master_seed: int, turn: int, stream_id: int, *key: int) -> np.random.PCG64:
+    """The derivation's bit generator, by stream id: the one thing a draw depends on."""
     seq = np.random.SeedSequence(
         entropy=check_seed(master_seed), spawn_key=spawn_key(turn, stream_id, *key)
     )
-    return np.random.Generator(np.random.PCG64(seq))
+    return np.random.PCG64(seq)
+
+
+def derive(
+    master_seed: int, turn: int, stream_id: int, *key: int, exact: bool = False
+) -> np.random.Generator:
+    """The derivation itself, by stream id (the determinism corpus reads every id 1-299).
+    `exact=True` wraps the same bit generator in `ExactGenerator` (SC-0020)."""
+    bits = derive_bits(master_seed, turn, stream_id, *key)
+    return ExactGenerator(bits) if exact else np.random.Generator(bits)
 
 
 class RngFactory:
@@ -171,13 +181,32 @@ class RngFactory:
 
     ADR-0013: every call site uses its own stream name, and draws that belong to one entity
     pass that entity's id as a key, so they do not depend on iteration order.
+
+    `exact=True` (SC-0020) makes every generator an `ExactGenerator`: the same bit generator and
+    the same derivation, with platform-exact `standard_normal`, `normal` and `poisson`. The
+    default is numpy's own `Generator`, so a game that does not opt in draws exactly as on 0.5.
+    A game that overrides `stream` builds its generator with `generator_type`.
     """
 
-    __slots__ = ("_master_seed", "_table")
+    __slots__ = ("_exact", "_master_seed", "_table")
 
-    def __init__(self, master_seed: int, table: StreamTable = CORE_TABLE) -> None:
+    def __init__(
+        self, master_seed: int, table: StreamTable = CORE_TABLE, exact: bool = False
+    ) -> None:
         self._master_seed = check_seed(master_seed)
         self._table = table
+        self._exact = bool(exact)
+
+    @property
+    def exact(self) -> bool:
+        """Whether this factory's generators are platform-exact (SC-0020)."""
+        return self._exact
+
+    @property
+    def generator_type(self) -> type[np.random.Generator]:
+        """The class `stream` wraps the derived bit generator in: `ExactGenerator` when exact,
+        numpy's `Generator` otherwise."""
+        return ExactGenerator if self._exact else np.random.Generator
 
     @property
     def master_seed(self) -> int:
@@ -188,4 +217,5 @@ class RngFactory:
         return self._table
 
     def stream(self, turn: int, name: str, *key: int) -> np.random.Generator:
-        return derive(self._master_seed, turn, self._table.id_of(name), *key)
+        bits = derive_bits(self._master_seed, turn, self._table.id_of(name), *key)
+        return self.generator_type(bits)
