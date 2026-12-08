@@ -43,6 +43,7 @@ _INT64_MAX: Final = float(np.iinfo(np.int64).max)
 POISSON_LAM_MAX: Final = _INT64_MAX - math.sqrt(_INT64_MAX) * 10
 _KI_ARR: Final = np.array(KI, dtype=np.uint64)
 _WI_ARR: Final = np.array(WI, dtype=np.float64)
+_SCALAR_UP_TO: Final = 32  # arrays this small are drawn one by one (the same draws, faster)
 _CHUNK_SLACK: Final = 16  # spare words per array chunk, for the slow paths at its end
 
 
@@ -176,6 +177,8 @@ class ExactGenerator(np.random.Generator):
     def _fill(self, n: int) -> npt.NDArray[np.float64]:
         """n standard normals in order: the fast path vectorised, the slow paths replayed in
         order on the same words, and exactly the consumed words taken from the bit generator."""
+        if n <= _SCALAR_UP_TO:  # below this the vectorised path costs more than it saves
+            return np.array([self._z() for _ in range(n)], dtype=np.float64)
         out = np.empty(n, dtype=np.float64)
         bg = self.bit_generator
         filled = 0
