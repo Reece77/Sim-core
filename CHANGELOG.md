@@ -42,7 +42,7 @@ The full replay is kept (SC-0020 decision 5): with `exact=True`, TST's runnable 
 
 ### Not in this release
 
-- Part B, the lift of Partner Track's `automation/`, `founder/` and `family/` (6,496 lines; 17 of 30 modules read PT's `GameState`; 841 game-noun hits): moved to 0.7, to be shaped with Plaza's PL-M17/M18 as the second caller (SC-0020). `LIFTED` gains `("0.6.0", ())`.
+- Part B, the lift of Partner Track's `automation/`, `founder/` and `family/` (6,496 lines; 17 of 30 modules read PT's `GameState`; 841 game-noun hits): moved to 0.7 (Reece, 2026-12-08), to be shaped with Plaza's PL-M17/M18 as the second caller (SC-0020). `LIFTED` gains `("0.6.0", ())`.
 - An exact `beta` (Partner Track's two claim draws): when PT opts in.
 
 ## [0.5.0] - 2026-12-03 (SC-0019: the games' reports; Sim-core#2)

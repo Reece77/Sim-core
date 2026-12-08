@@ -1,6 +1,6 @@
 # SC-0020: 0.6, platform-exact draws; the automation, founder and family lift moves to 0.7
 
-**Status:** accepted (Reece, 2026-12-08; part B's move is the session's recommendation, see below) · **Release:** 0.6.0 · **Requested by:** TST M67r-A decision 19 and follow-up 6
+**Status:** accepted (Reece, 2026-12-08) · **Release:** 0.6.0 · **Requested by:** TST M67r-A decision 19 and follow-up 6
 
 ## Context
 
@@ -39,7 +39,7 @@ SC-0019 decision 11 scheduled the lift of Partner Track's `automation/`, `founde
 | `founder/` | 2,522 | 4 of 12 | 257 |
 | `family/` | 1,532 | 6 of 8 | 177 |
 
-Even the leaf modules are Partner Track's content rather than engine: the personal book's accounts (`9120_firm_capital` ...), a founder's statuses (`managing_partner`, `senior_partner`), law schools, causes, the automation areas and their one-off kinds, and PT's balance schema. The other modules act on PT's ledger, partnership, matters, staff and player actions. Lifting them means designing contexts for all of that with one caller: TST keeps its own diverged versions (plan section 1), and Plaza's first use is PL-M17 and PL-M18, after PL-M6 (Plaza's roadmap). That is the design-ahead-of-a-second-caller that SC-0019 decision 11 warned against, and a release-sized piece of work in its own right. The brief's instruction for this case is to stop and ask Reece whether to release A alone; this session recommends it (2026-12-08), so 0.6.0 releases part A and the whole lift moves to 0.7:
+Even the leaf modules are Partner Track's content rather than engine: the personal book's accounts (`9120_firm_capital` ...), a founder's statuses (`managing_partner`, `senior_partner`), law schools, causes, the automation areas and their one-off kinds, and PT's balance schema. The other modules act on PT's ledger, partnership, matters, staff and player actions. Lifting them means designing contexts for all of that with one caller: TST keeps its own diverged versions (plan section 1), and Plaza's first use is PL-M17 and PL-M18, after PL-M6 (Plaza's roadmap). That is the design-ahead-of-a-second-caller that SC-0019 decision 11 warned against, and a release-sized piece of work in its own right. As the brief instructs for this case, the session stopped and asked; Reece ruled (2026-12-08) that 0.6.0 releases part A alone and the whole lift moves to 0.7:
 
 - every module of `automation/`, `founder/` and `family/`, shaped by Plaza's PL-M17/M18 briefs as the second caller, with PT's adoption (golden snapshots and the nine state-cache runs unchanged; PT's state cache maps lifted class names through its own `LIFTED` labels, as 0.4's did);
 - `LIFTED` gains `("0.6.0", ())`: this release lifts nothing.
