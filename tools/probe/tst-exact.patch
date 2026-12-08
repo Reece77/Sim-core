@@ -1,0 +1,19 @@
+diff --git a/backend/tst/sim/rng.py b/backend/tst/sim/rng.py
+index 51441d9..2d63640 100644
+--- a/backend/tst/sim/rng.py
++++ b/backend/tst/sim/rng.py
+@@ -241,7 +241,7 @@ class RngFactory(_core.RngFactory):
+     __slots__ = ()
+ 
+     def __init__(self, master_seed: int, table: StreamTable = TABLE) -> None:
+-        super().__init__(master_seed, table)
++        super().__init__(master_seed, table, exact=True)
+ 
+     def stream(self, turn: int, name: str, *key: int) -> np.random.Generator:
+         """sim-core's `stream` (`derive` on the table's id) with its checks inline, as TST's
+@@ -264,4 +264,4 @@ class RngFactory(_core.RngFactory):
+         else:
+             spawned = (turn_key(turn), ids[name], *(turn_key(p) for p in key))
+         seq = np.random.SeedSequence(entropy=self._master_seed, spawn_key=spawned)
+-        return np.random.Generator(np.random.PCG64(seq))
++        return self.generator_type(np.random.PCG64(seq))

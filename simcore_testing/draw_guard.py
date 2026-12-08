@@ -8,8 +8,10 @@ sim package, and must not build a generator except through its `RngFactory`:
 - a call of a method named in `LIBM_METHODS`, on any receiver (the scan is by name, as the money
   guard's is; a game passes `allowed` for a non-generator method that shares a name);
 - a call that builds a generator or bit generator directly (`Generator(...)`, `default_rng(...)`,
-  `RandomState(...)`, `PCG64(...)` and the rest of `BUILDERS`). A game whose factory overrides
-  `stream` builds through `self.generator_type(...)`, which the guard accepts.
+  `RandomState(...)`, `PCG64(...)` and the rest of `BUILDERS`) outside a class that subclasses
+  `RngFactory`. Inside one, a bit generator may be built (a game's own `stream` derives its
+  `PCG64`), but a generator must be wrapped with `self.generator_type(...)`: a `Generator(...)`
+  there would silently drop the exact draws, so it is still flagged.
 
 `EXACT_METHODS` are the generator methods that are exact on every platform: integer
 arithmetic, IEEE `+ - * /` and `sqrt`, or `ExactGenerator`'s overrides. Audited against TST,
@@ -100,6 +102,17 @@ BUILDERS: Final = frozenset(
 )
 
 
+GENERATORS: Final = frozenset({"Generator", "default_rng", "RandomState", "Random"})
+
+
+def _is_factory(node: ast.ClassDef) -> bool:
+    for base in node.bases:
+        name = base.attr if isinstance(base, ast.Attribute) else getattr(base, "id", "")
+        if name.endswith("RngFactory"):
+            return True
+    return False
+
+
 def _called_name(node: ast.Call) -> str | None:
     if isinstance(node.func, ast.Attribute):
         return node.func.attr
@@ -114,18 +127,25 @@ def draw_problems(path: Path, root: Path, *, allowed: Container[str] = ()) -> li
     tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     rel = path.relative_to(root).as_posix()
     problems: list[str] = []
-    for node in ast.walk(tree):
-        if not isinstance(node, ast.Call):
-            continue
-        name = _called_name(node)
-        where = f"{rel}:{node.lineno}"
-        if name is None or where in allowed:
-            continue
-        if isinstance(node.func, ast.Attribute) and name in LIBM_METHODS:
-            problems.append(f"{where}: .{name}() calls the platform's maths library")
-        elif name in BUILDERS:
-            problems.append(f"{where}: {name}() builds a generator outside RngFactory")
-    return problems
+
+    def visit(node: ast.AST, in_factory: bool) -> None:
+        if isinstance(node, ast.ClassDef):
+            in_factory = in_factory or _is_factory(node)
+        if isinstance(node, ast.Call):
+            name = _called_name(node)
+            where = f"{rel}:{node.lineno}"
+            if name is not None and where not in allowed:
+                if isinstance(node.func, ast.Attribute) and name in LIBM_METHODS:
+                    problems.append(f"{where}: .{name}() calls the platform's maths library")
+                elif name in BUILDERS and not in_factory:
+                    problems.append(f"{where}: {name}() builds a generator outside RngFactory")
+                elif name in GENERATORS and in_factory:
+                    problems.append(f"{where}: {name}() in RngFactory: use self.generator_type()")
+        for child in ast.iter_child_nodes(node):
+            visit(child, in_factory)
+
+    visit(tree, False)
+    return sorted(problems, key=lambda p: int(p.split(":")[1]))
 
 
 def check_draws(files: Iterable[Path], root: Path, *, allowed: Container[str] = ()) -> list[str]:

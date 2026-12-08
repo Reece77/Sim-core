@@ -227,9 +227,9 @@ def test_the_guard_flags_libm_draws_and_raw_generators(tmp_path: Path) -> None:
         "def f(rng, gen):\n"
         "    g = rng.stream(0, 'x')\n"
         "    return g.normal(0, 1) + g.poisson(3) + g.random() + g.integers(5)\n"
-        "class F(Base):\n"
+        "class F(core.RngFactory):\n"
         "    def stream(self, t, n):\n"
-        "        return self.generator_type(PCG)\n",
+        "        return self.generator_type(np.random.PCG64(seq))\n",
         encoding="utf-8",
     )
     (pkg / "bad.py").write_text(
@@ -239,7 +239,10 @@ def test_the_guard_flags_libm_draws_and_raw_generators(tmp_path: Path) -> None:
         "    b = gen.exponential()\n"
         "    c = np.random.default_rng(1)\n"
         "    d = np.random.Generator(np.random.PCG64(1))\n"
-        "    return a + b\n",
+        "    return a + b\n"
+        "class F(RngFactory):\n"
+        "    def stream(self, t, n):\n"
+        "        return np.random.Generator(np.random.PCG64(seq))\n",
         encoding="utf-8",
     )
     problems = check_draws(pkg.rglob("*.py"), tmp_path)
@@ -249,6 +252,7 @@ def test_the_guard_flags_libm_draws_and_raw_generators(tmp_path: Path) -> None:
         "game/sim/bad.py:5",
         "game/sim/bad.py:6",
         "game/sim/bad.py:6",
+        "game/sim/bad.py:10",
     ]
     assert check_draws(pkg.rglob("*.py"), tmp_path, allowed={"game/sim/bad.py:3"})[0].startswith(
         "game/sim/bad.py:4"

@@ -1,0 +1,89 @@
+# SC-0020 part A's adoption probe (temporary: removed before the 0.6.0 release commit). TST's own
+# determinism workflow (M35a: M30's three strategies on seeds 1-3 for 120 months, plus its custom
+# and poisson jobs, every month's full-state digest) on Linux and Windows, run on TST's m67r-a
+# with this candidate in place of its v0.3.0 pin and tools/probe/tst-exact.patch applied
+# (RngFactory(..., exact=True)). `compare` must pass, including full_integrator/2 (M67r-A
+# decision 19). Nothing is written to TST: the patch is applied to this job's checkout only.
+name: probe (TST m67r-a, exact draws)
+
+on:
+  push:
+    branches: [claude/m67r-a-engine-fixes-l7a2lt]
+    paths:
+      - "simcore/**"
+      - "tools/probe/**"
+      - ".github/workflows/probe-tst-exact.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: probe-tst-exact-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  TST_M67R_A: 5d65a32c9b1833027224d928274700a9f38d1bc8  # Reece77/Tech_Executive_Tycoon m67r-a
+
+jobs:
+  digests:
+    name: digests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: sim-core
+      - uses: actions/checkout@v4
+        with:
+          repository: Reece77/Tech_Executive_Tycoon
+          ref: ${{ env.TST_M67R_A }}
+          path: tst
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: tst/backend/uv.lock
+      - name: TST's environment, this candidate in place of its pin, exact draws on
+        shell: bash
+        run: |
+          git -C tst apply ../sim-core/tools/probe/tst-exact.patch
+          cd tst/backend
+          uv sync --locked
+          uv pip install --reinstall "../../sim-core[db,llm]"
+          uv run --no-sync python -c "import tst.sim.rng as r; assert r.RngFactory(1).exact"
+      - name: Play and digest 120 months
+        shell: bash
+        working-directory: tst
+        run: uv run --project backend --no-sync python tools/platform_digests.py run "digests-${{ runner.os }}.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-digests-${{ runner.os }}
+          path: tst/digests-${{ runner.os }}.json
+          retention-days: 14
+
+  compare:
+    name: compare
+    needs: digests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Reece77/Tech_Executive_Tycoon
+          ref: ${{ env.TST_M67R_A }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: probe-digests-*
+          merge-multiple: true
+      - name: Linux and Windows give the same game
+        run: python tools/platform_digests.py compare digests-Linux.json digests-Windows.json
