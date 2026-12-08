@@ -1,9 +1,9 @@
 # SC-0020 part A's adoption probe (temporary: removed before the 0.6.0 release commit). TST's own
 # determinism workflow (M35a: M30's three strategies on seeds 1-3 for 120 months, plus its custom
 # and poisson jobs, every month's full-state digest) on Linux and Windows, run on TST's m67r-a
-# with this candidate in place of its v0.3.0 pin and tools/probe/tst-exact.patch applied
+# with this candidate in place of its v0.3.0 pin and tools/probe/tst_exact.py's two edits
 # (RngFactory(..., exact=True)). `compare` must pass, including full_integrator/2 (M67r-A
-# decision 19). Nothing is written to TST: the patch is applied to this job's checkout only.
+# decision 19). Nothing is written to TST: the edits are made to this job's checkout only.
 name: probe (TST m67r-a, exact draws)
 
 on:
@@ -53,7 +53,7 @@ jobs:
       - name: TST's environment, this candidate in place of its pin, exact draws on
         shell: bash
         run: |
-          git -C tst apply ../sim-core/tools/probe/tst-exact.patch
+          python sim-core/tools/probe/tst_exact.py tst/backend/tst/sim/rng.py
           cd tst/backend
           uv sync --locked
           uv pip install --reinstall "../../sim-core[db,llm]"
