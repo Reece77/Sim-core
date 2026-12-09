@@ -91,6 +91,19 @@ What 0.3 adds and what each game changes to take it. No consumer's results move.
 
 - Nothing changes. A single-currency game need not import `simcore.kernel.currency`.
 
+## 0.7 (SC-0021: share markets)
+
+- **All games:** upgrading changes nothing. `simcore.markets` is new and nothing existing changed.
+- **Partner Track** (PT-M24): pin `v0.7.0` and build outside capital on `simcore.markets`:
+  - the listing's price and offering;
+  - private equity and placings at `DealBalance`'s prices;
+  - a take-private at `take_private_premium`;
+  - dividends with `split_by_shares`.
+
+  PT's fundamentals are its last twelve months' fees, their growth and its margin. Each call site draws on a PT stream (ADR PT-0012).
+- **Tech Startup Tycoon:** nothing to change at its v0.3.0 pin. When it adopts 0.7, it may import `simcore.markets.formulas` and `config` in place of `markets_public`'s own (the unit tests pin them to TST's values, so its results do not move) and delete its copies. Its no-copy guard then lists them through `LIFTED`.
+- **Plaza:** nothing to change.
+
 ## 0.6 (SC-0020: platform-exact draws)
 
 - **All games:** upgrading changes nothing: the default `RngFactory` hands out numpy's `Generator`, and the derivation is unchanged. To opt in, construct `RngFactory(seed, TABLE, exact=True)`; a game that overrides `stream` (TST) wraps its `PCG64` with `self.generator_type(...)` instead of `np.random.Generator(...)`. Every `standard_normal`, `normal` and `poisson` draw is then platform-exact, and results move only at draws where the platform's C library was not correctly rounded. Re-record golden snapshots and state caches once, with this release as the reason, and turn on `simcore_testing.draw_guard.check_draws` over the sim package (allow reviewed lines with `allowed=`): it bans numpy's other distributions, which still call the C library, and generators built outside the factory.

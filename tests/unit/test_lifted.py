@@ -31,9 +31,15 @@ def test_every_listed_module_imports_once() -> None:
 
 
 def test_every_module_of_a_lifted_package_is_listed() -> None:
-    """A new module in events, hiring, org or people must be listed in the release adding it."""
+    """A new module of a lifted package must be listed in the release adding it."""
     listed = set(_lifted.lifted_through(simcore.__version__))
-    for pkg in ("simcore.events", "simcore.hiring", "simcore.org", "simcore.people"):
+    for pkg in (
+        "simcore.events",
+        "simcore.hiring",
+        "simcore.markets",
+        "simcore.org",
+        "simcore.people",
+    ):
         base = importlib.import_module(pkg)
         for info in pkgutil.iter_modules(base.__path__):
             assert f"{pkg}.{info.name}" in listed, f"{pkg}.{info.name}"
