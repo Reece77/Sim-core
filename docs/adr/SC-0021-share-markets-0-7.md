@@ -1,6 +1,6 @@
 # SC-0021: 0.7, share markets (`simcore.markets`) lifted from Tech Startup Tycoon
 
-**Status:** accepted (PT-M24 lane A, 2026-12-09; Reece named it the only phase-2 session that writes sim-core) · **Release:** 0.7.0 · **Requested by:** Partner Track's PT-M24 (outside capital), sub-task 3: "`sim-core`'s lifted market code"
+**Status:** accepted (PT-M24 lane A, 2026-12-09; Reece named it the only phase-2 session that writes sim-core) · **Release:** 0.7.0 (tagged by CI on the release commit d40ebd4; merged to main in #8) · **Requested by:** Partner Track's PT-M24 (outside capital), sub-task 3: "`sim-core`'s lifted market code"
 
 ## Context
 
