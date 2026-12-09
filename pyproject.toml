@@ -1,6 +1,6 @@
 [project]
 name = "simcore"
-version = "0.6.0"
+version = "0.7.0"
 description = "sim-core: the shared, pure simulation kernel of Tech Startup Tycoon, Partner Track and Plaza"
 requires-python = ">=3.12,<3.13"
 # The pure kernel's own needs (TST ADR-0001's list): numpy for the seeded streams, pydantic

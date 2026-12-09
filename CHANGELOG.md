@@ -2,6 +2,31 @@
 
 Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011).
 
+## [0.7.0] - 2026-12-09 (SC-0021: share markets)
+
+Partner Track's PT-M24 (outside capital) needs Tech Startup Tycoon's share market, so this release lifts it (SC-0021). It is a minor release because it adds an interface. **No consumer's results move.** Nothing existing changes and no stream is added. `tests/determinism/` and every fixture consumer's golden files are unchanged. The downstream jobs run Partner Track, Tech Startup Tycoon and Plaza at their pinned `main` against the candidate. TST pins v0.3.0 and is unaffected, and its no-copy guard reads `LIFTED` at its own pin (SC-0018).
+
+### Added
+
+- `simcore.markets` (lifted from TST `tst/sim/markets_public/` and `finance/captable.py`):
+  - `config`: `Bounds`, `MultipleBalance`, `DemandBalance`, `FirstDayBalance`, `SentimentBalance`, `AnalystsBalance`, `EarningsBalance`, and the new `DealBalance`.
+  - `formulas`: TST formulas.md 25's arithmetic, unchanged and pinned to TST's own output. New: `premium_price_cents`, `discount_price_cents`, `take_private_premium`, `earnings_multiple` and `revenue_multiple`.
+  - `register`: a generic share register, with `Holding`, `issue`, `transfer`, `cancel`, `share_bp`, and `split_by_shares` (the parts sum exactly to the amount), plus `RegisterError` (`share_register`).
+  - `quote`: `Quote` (hidden sentiment and value), the `Fundamentals` protocol, `value_of`, `month_step` (one draw on the caller's generator), `jumped` and `with_shares`.
+  - `offering`: `Terms`, `Offering`, and `price_offering` (one draw).
+- `LIFTED` gains its 0.7.0 entry: `simcore.markets` and its five modules.
+- Tests:
+  - unit tests pinning the formulas to TST's values;
+  - the register;
+  - the seeded month step and offering;
+  - Hypothesis properties (a split hands out every unit within one of its exact share; register operations keep it whole; prices of at least one unit);
+  - the `Fundamentals` protocol in all three fixture consumers.
+
+### Not in this release
+
+- SC-0020's part B (the automation, founder and family lift) moves to the next minor release, with Plaza's PL-M17/M18 as its second caller (SC-0021 decision 6).
+- TST's IPO chain, analysts' guidance, activists, takeovers and capital actions stay in TST (SC-0021 decision 3).
+
 ## [0.6.0] - 2026-12-08 (SC-0020: platform-exact draws)
 
 TST M67r-A's decision 19: numpy's normal and Poisson call the platform's C library (`log1p`, `exp`, `log`, numpy's log-gamma) on rare paths, and MSVC and glibc round those differently, so one seed gave TST different games on Linux and Windows. A minor release: new interfaces. **No consumer's results move unless it opts in:** the default generator is numpy's own, the derivation and every stream id are unchanged, `tests/determinism/` is unchanged apart from the new `exact_corpus.json` and the `dmath_exact` key of `corpus.json`, every fixture consumer's golden files are unchanged, and the downstream jobs ran Partner Track, Tech Startup Tycoon and Plaza at their pinned `main` with the candidate: golden snapshots, state caches and determinism unchanged (run `48078691819`). A game that opts in moves only at draws where its platform's C library was not correctly rounded. Nothing is lifted: the automation, founder and family lift (brief part B) moves to 0.7 (SC-0020).
