@@ -35,7 +35,7 @@ import re
 import sys
 import typing
 from collections.abc import Callable, Iterator
-from pathlib import Path
+from pathlib import Path, PurePath
 from types import ModuleType
 from typing import Any
 
@@ -83,7 +83,9 @@ def _modules() -> Iterator[ModuleType]:
 
 
 def _clean(text: str) -> str:
-    """A repr with object addresses removed, so it is stable from run to run."""
+    """A repr with object addresses removed and the checkout's own path written as `<repo>`,
+    so it is the same from run to run and from machine to machine (a module's path constant)."""
+    text = text.replace(str(ROOT), "<repo>")
     return re.sub(r" at 0x[0-9a-fA-F]+", "", text)
 
 
@@ -109,6 +111,8 @@ def _default(value: object) -> str:
         return "(" + inner + ("," if len(value) == 1 else "") + ")"
     if isinstance(value, list):
         return "[" + ", ".join(_default(v) for v in value) + "]"
+    if isinstance(value, PurePath):  # the same on every platform
+        return "Path(" + repr(value.as_posix().replace(ROOT.as_posix(), "<repo>")) + ")"
     return _clean(repr(value))
 
 

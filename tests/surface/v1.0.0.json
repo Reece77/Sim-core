@@ -29963,7 +29963,7 @@
    },
    "SIM": {
     "kind": "constant",
-    "value": "PosixPath('/home/user/Sim-core/simcore')"
+    "value": "Path('<repo>/simcore')"
    },
    "SKIP_FILES": {
     "kind": "constant",
@@ -30028,7 +30028,7 @@
     "params": [
      {
       "annotation": "Path",
-      "default": "PosixPath('/home/user/Sim-core/simcore')",
+      "default": "Path('<repo>/simcore')",
       "has_default": true,
       "kind": "POSITIONAL_OR_KEYWORD",
       "name": "root"
