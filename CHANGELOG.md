@@ -45,11 +45,26 @@ Reece's 1.0 (2026-12-03: after Plaza's PL-M7, which merged on 2026-12-10). The i
   - PT `7694fdb`, which pins v0.7.0;
   - TST `acc561a`, which pins v0.6.0 with exact draws;
   - Plaza `dd9abc6`, which pins v0.5.0.
+- **CI:**
+  - `downstream (Tech Startup Tycoon)` gets 120 minutes, up from 60;
+  - `check` fetches tags, to hold released surface files to their tags.
 - **Version 1.0.0.** SC-0011 decision 1 is amended by SC-0022.
 
 ### Downstream (the exit test, SC-0018)
 
-DOWNSTREAM_TABLE
+Each consumer at its `main` of 2026-12-11, with the 1.0.0 candidate installed in place of its pin. CI ran the candidate's library code (run `48713582414`, `3e72922`), and so did a local run with the same tests:
+
+| Consumer (pin) | `main` | Golden snapshots | State cache | Other gates | mypy (local) |
+| --- | --- | --- | --- | --- | --- |
+| Partner Track (v0.7.0) | `7694fdb` (PT-M27's brief) | unchanged | nine runs unchanged | `test_core_adoption.py` (less the no-copy guard family, SC-0019 decision 12) and `test_core_cases.py` pass. Locally 116 passed, 1 skipped (PT's state-cache re-record test) | clean, 327 files |
+| Tech Startup Tycoon (v0.6.0, `exact=True`) | `acc561a` (M67r-A) | unchanged | M30's nine 360-month runs unchanged | M56's stream, kernel, phase and sub-state tests pass (less the two no-copy checks). 115 passed, 1 skipped (the `--update-state-cache` recorder), both in CI and locally. Its own money-guard test passes on 1.0's guard | clean, 999 files |
+| Plaza (v0.5.0) | `dd9abc6` (PL-M9a) | unchanged, twice | unchanged, twice | stream tests pass (8 passed in each process); locally its whole suite, less timing and nightly, passes (943) | clean, 153 files |
+
+**The exit test found one break, fixed before release.** The first candidate (`bb92237`) typed `AreaContext.state` and `AreaOutcome.state` as `Any`, and Plaza's `mypy --strict` failed (`rivals_holdings.py:155`, returning `Any` from a function declared `CoreState`). The areas stay typed on `CoreState` (SC-0022 decision 7.6), and a sim-core test now runs that pattern. No result moved in any run.
+
+**CI:**
+- TST's downstream job took 59 minutes 21 seconds against its 60-minute limit, because TST draws with `exact=True` since v0.6.0. Its limit is now 120 minutes.
+- The surface recorder renders paths relative to the checkout, after CI's first `check` run recorded `money_guard.SIM` as an absolute path.
 
 ### Not in this release (1.x candidates, SC-0022 decision 9)
 
