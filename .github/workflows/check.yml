@@ -19,9 +19,10 @@ env:
   # Plan guard 12 (SC-0010 4, SC-0011 2, SC-0018): each consumer's golden snapshots, state cache
   # and determinism tests run against this candidate in place of its pin, at a fixed main commit.
   # All three repositories are public: no token. Move a ref only by a release that says so.
-  PT_REF: 52353a9ba9f51ad2ccfc10e8db404fe725a0025c  # Reece77/LawGame main after PT-M21 (PR #51)
-  TST_REF: b6e86ef53a8228c587a4e5cbf740a9865a8a55bf  # Reece77/Tech_Executive_Tycoon main after the v7 round-2 docs (PR #127)
-  PLAZA_REF: d579dbf3879c407ebcd13b9690efa7d103445c40  # Reece77/Plaza main after PL-M3a (PR #7)
+  # 1.0.0 (SC-0022's exit test): each consumer's main on 2026-12-11.
+  PT_REF: 7694fdb1c8b30d6ca31c7c18db426191caa8fe6f  # Reece77/LawGame main after PT-M27's brief (PR #59), pins v0.7.0
+  TST_REF: acc561ac0109a1eac2f810a55728bfa5f52627c0  # Reece77/Tech_Executive_Tycoon main after M67r-A (PR #138), pins v0.6.0
+  PLAZA_REF: dd9abc6e7d2d819c29882eb3428d64e00648201f  # Reece77/Plaza main after PL-M9a (PR #26), pins v0.5.0
 
 jobs:
   check:
@@ -29,6 +30,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the tags, for the released surface files below
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -37,6 +40,19 @@ jobs:
           enable-cache: true
       - run: uv sync --locked
       - run: make check
+      - name: Released surface files are unchanged (SC-0022)
+        # A surface file whose release is tagged is never rewritten: it must equal the tag's copy.
+        run: |
+          status=0
+          for f in tests/surface/v*.json; do
+            tag="$(basename "$f" .json)"
+            if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+              git diff --exit-code --stat "$tag" -- "$f" || { echo "::error::$f differs from $tag"; status=1; }
+            else
+              echo "$f: $tag is not tagged yet; checked against the live code by make check"
+            fi
+          done
+          exit $status
 
   determinism:
     runs-on: ubuntu-latest

@@ -106,7 +106,10 @@ def ballot_noise(
     rng: RngFactory, turn: int, stream: str, motion_id: int, person_id: int, sd: float
 ) -> float:
     """One member's vote noise on one motion: normal(0, sd) from the game's stream, keyed
-    (motion id, person id) as PT's `vote` stream is."""
+    (motion id, person id) as PT's `vote` stream is.
+
+    Motion ids are the game's (SC-0022): two bodies drawing on one stream keep their motions in
+    separate id ranges, so one body's votes never move another's draws (PL-M7 sub-task 5)."""
     return float(rng.stream(turn, stream, motion_id, person_id).normal(0.0, sd))
 
 

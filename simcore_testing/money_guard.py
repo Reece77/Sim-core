@@ -124,11 +124,17 @@ def _is_float_annotation(node: ast.AST | None) -> bool:
 
 
 def declared_floats(files: list[Path]) -> tuple[frozenset[str], frozenset[str]]:
-    """(field or parameter names, function names) declared `float` anywhere in the package."""
+    """(field or parameter names, function names) declared `float` anywhere in the package.
+
+    The function names are module-level functions and nested ones, never methods (1.0, TST
+    M67r-A decision 21): a protocol's float property named `max` or `min` must not make the
+    builtin `max(...)` float. Methods are `declared_float_methods`, matched only when called as
+    an attribute (`terms.base()`)."""
     fields: set[str] = set()
     funcs: set[str] = set()
     for path in files:
         tree = ast.parse(path.read_text(encoding="utf-8"))
+        methods = _method_nodes(tree)
         for node in ast.walk(tree):
             if isinstance(node, ast.ClassDef):
                 fields.update(
@@ -138,16 +144,51 @@ def declared_floats(files: list[Path]) -> tuple[frozenset[str], frozenset[str]]:
                     and isinstance(item.target, ast.Name)
                     and _is_float_annotation(item.annotation)
                 )
-            elif isinstance(node, ast.FunctionDef) and _is_float_annotation(node.returns):
+            elif (
+                isinstance(node, ast.FunctionDef)
+                and id(node) not in methods
+                and _is_float_annotation(node.returns)
+            ):
                 funcs.add(node.name)
     return frozenset(fields), frozenset(funcs)
 
 
+def declared_float_methods(files: list[Path]) -> frozenset[str]:
+    """Names of methods (functions defined directly in a class body, properties included)
+    declared `float` anywhere in the package (1.0)."""
+    names: set[str] = set()
+    for path in files:
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, ast.ClassDef):
+                names.update(
+                    item.name
+                    for item in node.body
+                    if isinstance(item, ast.FunctionDef) and _is_float_annotation(item.returns)
+                )
+    return frozenset(names)
+
+
+def _method_nodes(tree: ast.AST) -> set[int]:
+    return {
+        id(item)
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ClassDef)
+        for item in node.body
+        if isinstance(item, ast.FunctionDef | ast.AsyncFunctionDef)
+    }
+
+
 class _Scan:
     def __init__(
-        self, fields: frozenset[str], funcs: frozenset[str], aliases: frozenset[str] = ALIASES
+        self,
+        fields: frozenset[str],
+        funcs: frozenset[str],
+        aliases: frozenset[str] = ALIASES,
+        methods: frozenset[str] = frozenset(),
     ) -> None:
         self.fields, self.funcs, self.aliases = fields, funcs, aliases
+        self.methods = methods
         self.locals: set[str] = set()
         self.exacts: set[str] = set()  # locals holding an exact rational
         self.monies: set[str] = set()  # locals assigned money under any name
@@ -196,6 +237,8 @@ class _Scan:
                 name = _name(func) or ""
                 if name == "float" or name in self.funcs:
                     return True
+                if isinstance(func, ast.Attribute) and name in self.methods:
+                    return True  # a float method or property called on its object
                 if isinstance(func, ast.Attribute) and _name(func.value) == "math":
                     return func.attr in MATH
                 if isinstance(func, ast.Attribute) and func.attr == "get":
@@ -336,6 +379,7 @@ def scan(root: Path = SIM, *, aliases: frozenset[str] = ALIASES) -> list[Hit]:
     name money (0.5: `WIDE_ALIASES` adds TST's review-10 names)."""
     files = sorted(p for p in root.rglob("*.py") if p.name not in SKIP_FILES)
     fields, funcs = declared_floats(files)
+    methods = declared_float_methods(files)
     hits: dict[tuple[str, int], Hit] = {}
     for path in files:
         text = path.read_text(encoding="utf-8")
@@ -344,7 +388,7 @@ def scan(root: Path = SIM, *, aliases: frozenset[str] = ALIASES) -> list[Hit]:
         display = _display(tree)
         rel = path.relative_to(root).as_posix()
         for scope in _scopes(tree):
-            s = _Scan(fields, funcs, aliases)
+            s = _Scan(fields, funcs, aliases, methods)
             s.function_locals(scope)
             body = scope.body if isinstance(scope, ast.Module) else [scope]
             for top in body:

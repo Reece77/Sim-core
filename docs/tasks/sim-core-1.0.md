@@ -1,5 +1,7 @@
 # sim-core 1.0.0: the interface freeze
 
+**Status:** approved by Reece on 2026-12-11 with all four defaults (questions 1-4 below); built and released as 1.0.0 (SC-0022).
+
 Dec 10, 2026 · written by the sim-core 1.0 session for Reece, before any code (Reece, 2026-12-03: "1.0 after Plaza's PL-M7"; PL-M7 merged as `pl-m7-done`, Plaza `main` `090b2cd`).
 
 **Goal:** freeze sim-core's public interfaces. Each one is either frozen as it is, frozen after one named point is settled, or marked experimental and left outside the freeze. ADR SC-0022 states what a 1.x minor may add and what needs 2.0, and a test fails on any change to a frozen signature that breaks that promise.
@@ -229,3 +231,23 @@ SC-0022 amends SC-0011 decision 1, which made "any change to an interface" a maj
 1. **The freeze covers names, not modules wholesale.** About 760 public names across 90 modules. Nothing is renamed or hidden for 1.0: every name a game imports today stays where it is, so no adoption is forced.
 2. **The surface file is the definition of "public"** rather than an `__all__` in every module. That avoids touching 90 files and changing no import.
 3. **State records are classified by rule** (`*.models`, `seat_models`, `Case`, the governance records, the state classes) and recorded in the surface file. Parameter records that may grow are an explicit, short list.
+4. **Reece's answers (2026-12-11):**
+   - `simcore.markets` and `Hooks` are experimental;
+   - SC-0011 stands for results;
+   - `TurnContext` stays typed on `CoreState`, with no `typing_extensions`;
+   - Sim-core#2 is closed with a pointer to 0.5.0.
+
+### While building (2026-12-11)
+
+5. **S1:** `Effect.of` gains no `source=` keyword, because Plaza's `add_heat` already has a param called `source`. The cause is set with `Effect(...).with_source(...)`, and `Effect.param(name)` reads a param.
+6. **S6:** `simcore.interfaces` imports `StateRoot` at run time (there is no import cycle), so `run_areas`' type bound can be evaluated by any tool that introspects it.
+7. **S8 was already settled in 0.4.** TST's `field(metadata=HIDDEN)` spelling dates from its v0.3.0 pin (`deaec50`). mypy `--strict` accepts `hidden_field()` without a default before a required field. 1.0 adds a test that both spellings are one marker.
+8. **S9:** methods are matched only when called on an object; a bare name (`max(...)`) is matched against module-level and nested functions only. No attribute call that matched before stops matching, so the guard flags fewer lines, never more.
+9. **The surface records re-exports**, so a name importable from a frozen module stays importable. It also records constants, type aliases (by source text, since some name types imported for type checking only), enums and errors' codes. Values are rendered canonically (sorted sets and mappings, no addresses), so the file is the same under any hash seed (tested).
+10. **Appendable records:**
+    - every Pydantic model;
+    - `HiringAccounts`, `HiringKeys`, `HiringText`, `SearchRequest` and `AreaContext`.
+
+    Every other dataclass's fields are frozen exactly, including those that no game holds today, which is the conservative reading of "state record".
+11. **How a released file is protected.** The CHANGELOG section exists before a release as well as after, so it cannot mark a file as released. The tag can: `--write` refuses when the tag exists, and CI's `check` job (now fetching tags) fails if a tagged surface file differs from its tag.
+12. **Downstream refs.** PT and Plaza merged after the brief was written (PT `7694fdb`, the PT-M27 brief; Plaza `dd9abc6`, PL-M9a). The refs are each `main` on 2026-12-11, with pins unchanged (PT v0.7.0, TST v0.6.0, Plaza v0.5.0).

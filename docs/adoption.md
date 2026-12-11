@@ -91,6 +91,38 @@ What 0.3 adds and what each game changes to take it. No consumer's results move.
 
 - Nothing changes. A single-currency game need not import `simcore.kernel.currency`.
 
+## 1.0 (SC-0022: the interface freeze)
+
+- **All games:** pin `v1.0.0` from any 0.5-0.7 pin, and nothing changes. Every 1.0 change is additive, a typing widening or a guard that flags fewer lines, and no result moves. The downstream jobs ran each game's `main` of 2026-12-11 with 1.0.0 installed (CHANGELOG). From 1.0, sim-core keeps SC-0022's promise:
+  - every name you import from a frozen module stays, with a compatible signature, until 2.0;
+  - no protocol you implement gains a member;
+  - no record you hold in your state gains a field;
+  - no default-path result moves.
+
+  `simcore.markets` and `simcore.interfaces.Hooks` are experimental and may change in a minor.
+- **Rules now written down:**
+  - effects move no money and write no log, so the caller posts and reports beside them;
+  - a KPI is a number, so a band is its index;
+  - give `run_areas` a stream of its own;
+  - motion ids are the game's;
+  - one bridge per leakage rate.
+- **Plaza** (optional, results unchanged):
+  - `Effect.of(...).with_source("raid:<id>")` names a cause for Explain;
+  - `require_param(effect, "delta_bp", int)` in place of `_int_param` and `_str_param`;
+  - `registry.check(effect)` gives the clamped effect and the names of the clamped params, in place of validating twice in the conflict phase;
+  - `RivalHolding` may be a frozen dataclass (`AreaRule.key` is read-only).
+
+  Plaza's own guards are unchanged: the money guard flags no more lines than before.
+- **Partner Track:**
+  - nothing to change;
+  - `run_areas`, `gather_work` and `EffectRegistry.apply` take its `GameState` root without a cast if it adopts them;
+  - `TurnContext` stays typed on `CoreState` (SC-0022 decision 7.7), so PT's phase casts stay;
+  - `simcore.markets` is experimental: PT is its one caller, and its clamp order is a candidate for a minor (as an opt-in, since a default change would move PT's results).
+- **Tech Startup Tycoon:**
+  - nothing to change;
+  - its money guard's own fix for protocol float properties (M67r-A decision 21) is now sim-core's (`declared_float_methods`), and can be dropped in favour of `scan` when convenient;
+  - `field(metadata=HIDDEN)` and `hidden_field()` are the same marker; on 1.0, `hidden_field()` type-checks as a field specifier (it has since 0.4).
+
 ## 0.7 (SC-0021: share markets)
 
 - **All games:** upgrading changes nothing. `simcore.markets` is new and nothing existing changed.
