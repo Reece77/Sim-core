@@ -27,10 +27,10 @@ Reece's 1.0 (2026-12-03: after Plaza's PL-M7, which merged on 2026-12-10). The i
 
 - **Protocol names:** `key` (on `KpiProvider`, `LedgerKpiProvider`, `AreaRule` and `WorkSource`) and `name` (on `EffectType`) are read-only properties. Every existing implementation still conforms, and a frozen dataclass now does too (PL-M7 decision 3).
 - **State typing:**
-  - `EffectType.apply`, `WorkSource.work`, `AreaContext.state` and `AreaOutcome.state` take the game's state root as `Any`;
-  - `EffectRegistry.apply` and `run_areas` are generic over it;
+  - `EffectType.apply` and `WorkSource.work` take the game's state root as `Any`;
+  - `EffectRegistry.apply` is generic over it;
   - `gather_work` takes a `StateRoot`;
-  - `simcore.interfaces` imports `StateRoot` at run time, so the bound can be evaluated.
+  - the areas (`AreaContext`, `AreaOutcome`, `run_areas`) stay on `CoreState`, as `TurnContext` does. Widening their fields broke Plaza's `mypy --strict` in the exit test (SC-0022 decision 7.6).
 - **`clamp_param`** keeps an effect's `source`.
 - **The money guard:** `declared_floats` no longer counts methods as float functions, so a protocol's float `max` property does not make the builtin `max(...)` float (TST M67r-A decision 21). Fewer hits, never more.
 - **Docstrings state SC-0022's rules:**

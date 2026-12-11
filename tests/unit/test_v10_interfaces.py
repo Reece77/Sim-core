@@ -200,6 +200,18 @@ PROTOCOLS = textwrap.dedent(
         gather_work(state, [w], 1)
         kept: CoreState = out.state
         return kept
+
+
+    def holdings(state: CoreState, rng: RngFactory) -> CoreState:
+        # Plaza's rivals_holdings: a function returning the outcome's state, under
+        # warn_return_any (the 1.0 candidate that typed it Any failed exactly here).
+        return run_areas(state, [a], {}, rng, "misc", spread=0.1).state
+
+
+    class Reads:
+        key = "reads"
+        def month(self, ctx: AreaContext) -> AreaOutcome:
+            return AreaOutcome(ctx.state.with_turn(ctx.turn))
     """
 )
 

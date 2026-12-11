@@ -115,7 +115,7 @@ What 0.3 adds and what each game changes to take it. No consumer's results move.
   Plaza's own guards are unchanged: the money guard flags no more lines than before.
 - **Partner Track:**
   - nothing to change;
-  - `run_areas`, `gather_work` and `EffectRegistry.apply` take its `GameState` root without a cast if it adopts them;
+  - `gather_work` and `EffectRegistry.apply` take its `GameState` root without a cast if it adopts them, while `run_areas` and its context stay typed on `CoreState`;
   - `TurnContext` stays typed on `CoreState` (SC-0022 decision 7.7), so PT's phase casts stay;
   - `simcore.markets` is experimental: PT is its one caller, and its clamp order is a candidate for a minor (as an opt-in, since a default change would move PT's results).
 - **Tech Startup Tycoon:**

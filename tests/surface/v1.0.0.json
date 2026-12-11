@@ -12916,7 +12916,7 @@
      "appendable": true,
      "fields": [
       {
-       "annotation": "Any",
+       "annotation": "CoreState",
        "has_default": false,
        "init": true,
        "name": "state"
@@ -12961,7 +12961,7 @@
      "appendable": false,
      "fields": [
       {
-       "annotation": "Any",
+       "annotation": "CoreState",
        "has_default": false,
        "init": true,
        "name": "state"
@@ -13052,6 +13052,10 @@
      }
     },
     "protocol": false
+   },
+   "CoreState": {
+    "kind": "reexport",
+    "target": "simcore.state.CoreState"
    },
    "Effect": {
     "bases": [
@@ -13785,7 +13789,7 @@
     "kind": "function",
     "params": [
      {
-      "annotation": "S",
+      "annotation": "CoreState",
       "default": null,
       "has_default": false,
       "kind": "POSITIONAL_OR_KEYWORD",
@@ -13834,10 +13838,7 @@
       "name": "data"
      }
     ],
-    "returns": "AreaOutcome",
-    "type_params": [
-     "S: simcore.state.StateRoot"
-    ]
+    "returns": "AreaOutcome"
    }
   },
   "simcore.kernel": {},

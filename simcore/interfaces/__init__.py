@@ -5,8 +5,10 @@ no protocol here ever gains a member before 2.0. `Hooks` is experimental (outsid
 `simcore._experimental`). Each is exercised by all three fixture consumers in tests.
 
 1.0: every protocol's `key` or `name` is a read-only property, so a frozen dataclass's field
-satisfies it under `mypy --strict` (PL-M7 decision 3). State arguments are the game's state
-root, a `CoreState` or its own `RootState` (SC-0016), typed `Any` on the protocols.
+satisfies it under `mypy --strict` (PL-M7 decision 3). The protocols' state arguments are the
+game's state root, a `CoreState` or its own `RootState` (SC-0016), typed `Any`;
+`EffectRegistry.apply` returns the root it is given. The areas (`AreaContext`, `AreaOutcome`,
+`run_areas`) stay typed on `CoreState`, as `TurnContext` does (SC-0022 decision 7).
 
 - `KpiProvider`: named month-end numbers per entity; `build_snapshot` merges providers.
   `LedgerKpiProvider` (0.4) reads the month's closing balances as well (the ledger is not
@@ -37,7 +39,7 @@ from simcore.kernel.errors import InvalidEffectError, RegistryError
 from simcore.kernel.ledger import LedgerBalances, LedgerEntry
 from simcore.kernel.log import LogItem
 from simcore.kernel.rng import RngFactory
-from simcore.state import StateRoot
+from simcore.state import CoreState, StateRoot
 
 # A KPI is a number or None (SC-0022). A band or a level is stored as its index, and the game
 # names it when it shows it (PL-M7d decision 7).
@@ -276,9 +278,12 @@ class AreaContext:
     or balance section, typed by the rule (`cast` or `isinstance`). It is None when the game
     passed none. A rule may still close over its data in its constructor instead, as
     `WorkSource` implementations do (PL-M3a's interface report, note 2); both are supported.
-    `state` is the game's state root (1.0: typed `Any`, a `CoreState` or a `RootState`)."""
 
-    state: Any
+    `state` stays typed `CoreState` in 1.x, as `TurnContext` does (SC-0022 decision 7): a rule
+    reads it, so widening it to `Any` would break a game's `mypy --strict` (the 1.0 exit
+    test). At run time any state root works; a game with its own root casts."""
+
+    state: CoreState
     entity_id: int
     turn: int
     quality: float  # the owner's month, 0..1, drawn by the machinery
@@ -287,7 +292,7 @@ class AreaContext:
 
 @dataclass(frozen=True, slots=True)
 class AreaOutcome:
-    state: Any  # the game's state root after the rule's month
+    state: CoreState  # typed as `AreaContext.state` is (SC-0022 decision 7)
     entries: tuple[LedgerEntry, ...] = ()
     log: tuple[LogItem, ...] = ()
 
@@ -302,8 +307,8 @@ class AreaRule(Protocol):
     def month(self, ctx: AreaContext) -> AreaOutcome: ...
 
 
-def run_areas[S: StateRoot](
-    state: S,
+def run_areas(
+    state: CoreState,
     rules: Iterable[AreaRule],
     owners: Mapping[tuple[int, str], float],
     rng: RngFactory,
