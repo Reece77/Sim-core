@@ -78,6 +78,7 @@ LIFTED: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
             "simcore.markets.register",
         ),
     ),
+    ("1.0.0", ()),  # SC-0022: the interface freeze lifts nothing
 )
 
 

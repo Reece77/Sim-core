@@ -5,4 +5,4 @@ game, never reads the clock, the network or the filesystem, and draws randomness
 `simcore.kernel.rng.RngFactory`.
 """
 
-__version__ = "0.7.0"
+__version__ = "1.0.0"

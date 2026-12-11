@@ -50,7 +50,11 @@ class BookBridge:
 
     The sending entry credits `from_account` (the sending book's asset) and debits
     `from_contra` with the whole amount; the receiving entry debits `to_account` and credits
-    `to_contra` with the amount less `leakage_bp` of it. The two share a link id."""
+    `to_contra` with the amount less `leakage_bp` of it. The two share a link id.
+
+    The leakage is fixed per bridge (SC-0022): a game whose leakage varies by channel declares
+    one bridge per channel, and a fee that varies by actor is the game's, posted before the
+    bridge (PL-M4 decision 2)."""
 
     code: str
     from_book: str

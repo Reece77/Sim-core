@@ -12,4 +12,9 @@ second caller, PT's outside capital (PT-M24):
 
 A game supplies its fundamentals (run-rate revenue, growth, margin) through the `Fundamentals`
 protocol, and keeps its own rules for who may list, when and why.
+
+**Experimental (1.0, SC-0022):** outside the interface freeze (`simcore._experimental`). It may
+change in any 1.x minor release, with a CHANGELOG note. It joins the freeze when TST adopts it or
+a second game builds on it, once the order of the multiple's clamp and the climate is settled
+(PT-M24 decision 10: `value_of` clamps before the climate scales the multiple).
 """

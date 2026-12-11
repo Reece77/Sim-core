@@ -1,6 +1,81 @@
 # Changelog
 
-Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011).
+Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011). From 1.0, SC-0022 says what a minor may add and what needs 2.0.
+
+## [1.0.0] - 2026-12-11 (SC-0022: the interface freeze)
+
+Reece's 1.0 (2026-12-03: after Plaza's PL-M7, which merged on 2026-12-10). The interfaces are frozen and the 1.x promise is enforced by a test (SC-0022); the brief is `docs/tasks/sim-core-1.0.md`, approved by Reece on 2026-12-11 with its four defaults. **No consumer's results move:** every change is additive, a typing widening, documentation or a guard that flags fewer lines; `tests/determinism/` and every fixture consumer's golden files are unchanged; the downstream jobs run each consumer's `main` of 2026-12-11 with the candidate (below). Nothing is lifted (`LIFTED` gains `("1.0.0", ())`).
+
+### Added
+
+- **SC-0022 and its enforcement:**
+  - `tools/surface.py`: records the frozen public surface, about 1,240 names in 86 modules.
+  - `tests/surface/v1.0.0.json`: the surface as recorded.
+  - `tests/unit/test_surface.py`: the live code must be compatible with every recorded file of its major and equal to its own minor's. One seeded break per rule must fail, and each permitted change must pass.
+  - CI's `check` job fails if a tagged surface file differs from its tag.
+- **`simcore._experimental`**: `simcore.markets` and `simcore.interfaces.Hooks` are outside the freeze (Reece 2026-12-11).
+- **`simcore.interfaces`** (Plaza's PL-M5a and PL-M7 reports):
+  - `Effect.source` (default `""`), `Effect.with_source` and `Effect.param`;
+  - `require_param(effect, name, kind)`;
+  - `EffectRegistry.check(effect) -> Checked(effect, clamped)` and `clamped_params`.
+- **`simcore_testing.money_guard.declared_float_methods`.**
+- **Tests:**
+  - `tests/unit/test_v10_interfaces.py`, including a mypy `--strict` run of frozen-dataclass implementations of every protocol;
+  - `tests/consumers/test_effects_v10.py`: all three fixture consumers' effect types through `check`, `source` and `require_param`.
+
+### Changed
+
+- **Protocol names:** `key` (on `KpiProvider`, `LedgerKpiProvider`, `AreaRule` and `WorkSource`) and `name` (on `EffectType`) are read-only properties. Every existing implementation still conforms, and a frozen dataclass now does too (PL-M7 decision 3).
+- **State typing:**
+  - `EffectType.apply` and `WorkSource.work` take the game's state root as `Any`;
+  - `EffectRegistry.apply` is generic over it;
+  - `gather_work` takes a `StateRoot`;
+  - the areas (`AreaContext`, `AreaOutcome`, `run_areas`) stay on `CoreState`, as `TurnContext` does. Widening their fields broke Plaza's `mypy --strict` in the exit test (SC-0022 decision 7.6).
+- **`clamp_param`** keeps an effect's `source`.
+- **The money guard:** `declared_floats` no longer counts methods as float functions, so a protocol's float `max` property does not make the builtin `max(...)` float (TST M67r-A decision 21). Fewer hits, never more.
+- **Docstrings state SC-0022's rules:**
+  - effects move no money and write no log;
+  - params are flat scalars;
+  - a KPI band is an index;
+  - `run_areas` needs a stream of its own;
+  - motion ids are the game's;
+  - one bridge per leakage rate;
+  - `simcore.markets` is experimental.
+- **CI `downstream`:** each consumer's `main` of 2026-12-11:
+  - PT `7694fdb`, which pins v0.7.0;
+  - TST `acc561a`, which pins v0.6.0 with exact draws;
+  - Plaza `dd9abc6`, which pins v0.5.0.
+- **CI:**
+  - `downstream (Tech Startup Tycoon)` gets 120 minutes, up from 60;
+  - `check` fetches tags, to hold released surface files to their tags.
+- **Version 1.0.0.** SC-0011 decision 1 is amended by SC-0022.
+
+### Downstream (the exit test, SC-0018)
+
+Each consumer at its `main` of 2026-12-11, with the 1.0.0 candidate installed in place of its pin. CI ran the candidate's library code (run `48713582414`, `3e72922`), and so did a local run with the same tests:
+
+| Consumer (pin) | `main` | Golden snapshots | State cache | Other gates | mypy (local) |
+| --- | --- | --- | --- | --- | --- |
+| Partner Track (v0.7.0) | `7694fdb` (PT-M27's brief) | unchanged | nine runs unchanged | `test_core_adoption.py` (less the no-copy guard family, SC-0019 decision 12) and `test_core_cases.py` pass. Locally 116 passed, 1 skipped (PT's state-cache re-record test) | clean, 327 files |
+| Tech Startup Tycoon (v0.6.0, `exact=True`) | `acc561a` (M67r-A) | unchanged | M30's nine 360-month runs unchanged | M56's stream, kernel, phase and sub-state tests pass (less the two no-copy checks). 115 passed, 1 skipped (the `--update-state-cache` recorder), both in CI and locally. Its own money-guard test passes on 1.0's guard | clean, 999 files |
+| Plaza (v0.5.0) | `dd9abc6` (PL-M9a) | unchanged, twice | unchanged, twice | stream tests pass (8 passed in each process); locally its whole suite, less timing and nightly, passes (943) | clean, 153 files |
+
+**The exit test found one break, fixed before release.** The first candidate (`bb92237`) typed `AreaContext.state` and `AreaOutcome.state` as `Any`, and Plaza's `mypy --strict` failed (`rivals_holdings.py:155`, returning `Any` from a function declared `CoreState`). The areas stay typed on `CoreState` (SC-0022 decision 7.6), and a sim-core test now runs that pattern. No result moved in any run.
+
+**CI:**
+- TST's downstream job took 59 minutes 21 seconds against its 60-minute limit, because TST draws with `exact=True` since v0.6.0. Its limit is now 120 minutes.
+- The surface recorder renders paths relative to the checkout, after CI's first `check` run recorded `money_guard.SIM` as an absolute path.
+
+### Not in this release (1.x candidates, SC-0022 decision 9)
+
+- An opt-in relaxation of the director's severity rule (Plaza PL-M8, PL-M8b).
+- An exact `beta` and the libm audit (TST M67r-A follow-up 6; PT).
+- The automation, founder and family lift.
+- `simcore.markets`' clamp order and its promotion into the freeze.
+- Plaza PL-M1b's people leftovers.
+- A `simcore_db` row-sync helper.
+- PT's risk cases on `Case` and votes on `Body`; core action dataclasses.
+- A `TurnContext` generic over the root. It waits for `typing_extensions` to be accepted as a dependency (Reece 2026-12-11).
 
 ## [0.7.0] - 2026-12-09 (SC-0021: share markets)
 
