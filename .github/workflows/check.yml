@@ -167,8 +167,10 @@ jobs:
   downstream-tst:
     name: downstream (Tech Startup Tycoon)
     runs-on: ubuntu-latest
-    # About 28 minutes of tests on four cores (golden 9, M30's nine 360-month runs 19).
-    timeout-minutes: 60
+    # TST's golden snapshots and M30's nine 360-month runs. About 28 minutes at 0.4.1; 44-51 at
+    # 0.7.0; 59 at 1.0.0 (run 48713582414), since TST draws with exact=True (SC-0020), so the
+    # limit is 120 (SC-0022's exit test).
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
