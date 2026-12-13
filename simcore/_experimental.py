@@ -22,6 +22,11 @@ EXPERIMENTAL: Final[tuple[tuple[str, str], ...]] = (
         "one release old with one caller (PT); the clamp-before-climate order is unsettled "
         "(PT-M24 decision 10); frozen when TST adopts it or a second game builds on it",
     ),
+    (
+        "simcore.talks",
+        "new in 1.1 with one caller (PT's conversations, PT-M28); frozen when TST adopts it in "
+        "place of its own talks and meetings (SC-0023)",
+    ),
 )
 
 

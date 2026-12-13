@@ -91,6 +91,26 @@ What 0.3 adds and what each game changes to take it. No consumer's results move.
 
 - Nothing changes. A single-currency game need not import `simcore.kernel.currency`.
 
+## 1.1 (SC-0023: conversations)
+
+Additive. A game that pins 1.1.0 and does not import `simcore.talks` sees no change.
+
+- **Partner Track (PT-M28):**
+  - pin `v1.1.0`;
+  - build its six conversation kinds as `TalkKind`s (and merger talks as a `MeetingKind`) in its `balance.yaml`;
+  - open them on its own streams (`talk_open` 340, `talk_delegate` 341, `talk_meeting` 342);
+  - apply an `Outcome` only through `bounds.checked`;
+  - carry `TalkView` or `MeetingView` to its API and prompts.
+
+  Its golden snapshots and state cache stay unchanged until a conversation is held.
+- **Tech Startup Tycoon:** nothing to do. Adopting `simcore.talks` in place of `tst/sim/talks/` and `tst/sim/meetings/` is a TST session's work:
+  - its tables become `TalkKind`s and `MeetingKind`s;
+  - its tone, persona, credibility and commitments stay its own;
+  - its stream `talks` (72) keeps its call site.
+
+  Adopting it freezes the package (SC-0023 decision 5).
+- **Plaza:** nothing to do.
+
 ## 1.0 (SC-0022: the interface freeze)
 
 - **All games:** pin `v1.0.0` from any 0.5-0.7 pin, and nothing changes. Every 1.0 change is additive, a typing widening or a guard that flags fewer lines, and no result moves. The downstream jobs ran each game's `main` of 2026-12-11 with 1.0.0 installed (CHANGELOG). From 1.0, sim-core keeps SC-0022's promise:

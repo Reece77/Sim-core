@@ -2,6 +2,35 @@
 
 Every release says which consumers' results move. A release that moves none is a patch; one that moves any (or changes an interface) is a minor while 0.x (SC-0011). From 1.0, SC-0022 says what a minor may add and what needs 2.0.
 
+## [1.1.0] - 2026-12-13 (SC-0023: conversations)
+
+PT-M28's lift (Reece's brief, 2026-12-12): TST's talks and meeting pattern, made generic, for Partner Track's conversations. This is an additive minor release under SC-0022. **No consumer's results move:**
+- nothing that exists changes, and no stream row is added;
+- `tests/determinism/` and every fixture consumer's golden files are unchanged;
+- the downstream jobs run each consumer at its recorded ref, with 1.1.0 in place of its pin.
+
+### Added
+
+- **`simcore.talks`** (SC-0023), lifted from TST's `tst/sim/talks/` and `tst/sim/meetings/` with the game's kinds turned into data:
+  - `config`: `MoveRules`, `TalkKind`, `Output`, `TalksConfig`, `MeetingKind`, `MeetingsConfig` and `Band`;
+  - `models`: `Move`, `Prompt`, `Answer`, `Outcome`, `Talk`, the hidden `TalkHidden`, the view `TalkView`, and `TalkRuleError`;
+  - `engine`: the move checks, the public and hidden strengths, `play`, `outcome`, `skip`, `replay`, `used` and `fixed_rounds`;
+  - `opening`: `skill_factor`, `trait_factors`, the draws and `open_talk`, on a generator the caller passes;
+  - `bounds`: `clamp`, `bounded`, `limits`, `checked` and `checked_deltas`;
+  - `meetings`: `Item`, `MeetingHidden`, `Meeting`, `MeetingView`, `MeetingOutcome`, `play_item`, `outcome`, `skip`, `replay`, `draw_priorities` and `open_meeting`.
+- **Experimental** (`simcore._experimental`): one caller (PT). It is frozen once TST adopts it.
+- **`LIFTED`** gains `("1.1.0", ...)` with the package's seven modules.
+- **`tests/surface/v1.1.0.json`**: v1.0.0's surface unchanged, with one allowance, `simcore._lifted.LIFTED`'s appended entry.
+- **Tests:**
+  - `tests/unit/test_talks.py`: hand-worked outcomes, the checks, the views and pinned draws;
+  - `tests/property/test_talks.py`: every outcome within its step, for any claimed moves and hidden draws;
+  - `tests/consumers/test_talks.py`: the three fixture consumers' own talks and meetings.
+
+### Changed
+
+- **Version 1.1.0.**
+- The downstream refs are unchanged (PT `7694fdb`, TST `acc561a`, Plaza `dd9abc6`).
+
 ## [1.0.0] - 2026-12-11 (SC-0022: the interface freeze)
 
 Reece's 1.0 (2026-12-03: after Plaza's PL-M7, which merged on 2026-12-10). The interfaces are frozen and the 1.x promise is enforced by a test (SC-0022); the brief is `docs/tasks/sim-core-1.0.md`, approved by Reece on 2026-12-11 with its four defaults. **No consumer's results move:** every change is additive, a typing widening, documentation or a guard that flags fewer lines; `tests/determinism/` and every fixture consumer's golden files are unchanged; the downstream jobs run each consumer's `main` of 2026-12-11 with the candidate (below). Nothing is lifted (`LIFTED` gains `("1.0.0", ())`).
