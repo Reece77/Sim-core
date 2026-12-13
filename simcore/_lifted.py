@@ -79,6 +79,18 @@ LIFTED: Final[tuple[tuple[str, tuple[str, ...]], ...]] = (
         ),
     ),
     ("1.0.0", ()),  # SC-0022: the interface freeze lifts nothing
+    (
+        "1.1.0",  # SC-0023: TST's talks and meetings, for PT's conversations
+        (
+            "simcore.talks",
+            "simcore.talks.bounds",
+            "simcore.talks.config",
+            "simcore.talks.engine",
+            "simcore.talks.meetings",
+            "simcore.talks.models",
+            "simcore.talks.opening",
+        ),
+    ),
 )
 
 
